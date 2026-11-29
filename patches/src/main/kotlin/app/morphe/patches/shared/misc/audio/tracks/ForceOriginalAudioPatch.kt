@@ -48,6 +48,7 @@ internal fun forceOriginalAudioPatch(
     block: PatchDefinition.() -> Unit = {},
     executeBlock: () -> Unit = {},
     fixUseLocalizedAudioTrackFlag: () -> Boolean,
+    fixVideoFormatsMaxFrameRateFlag: () -> Boolean,
     forcedServerAdaptiveStreaming: () -> Boolean,
     shortsQualityMenuController: Boolean = false,
     mainActivityOnCreateFingerprint: Fingerprint,
@@ -155,14 +156,25 @@ internal fun forceOriginalAudioPatch(
             )
         }
 
+        // Disable feature flag that limits video formats to a max frame rate.
+        // The frame rate can be overridden when the app returns from the background,
+        // and that limits the available video qualities to 480p.
+        if (fixVideoFormatsMaxFrameRateFlag()) {
+            VideoFormatsMaxFrameRateFlagFingerprint.let {
+                it.method.insertLiteralOverride(
+                    it.instructionMatches.first().index,
+                    "$EXTENSION_CLASS->disableVideoFormatsMaxFrameRate(Z)Z"
+                )
+            }
+        }
+
         // If there is no feature flag, the SABR protocol parameter (proto buffer) must be overridden:
         // https://github.com/LuanRT/googlevideo/commit/173a2b0717c19c922e5fb53b170640a9c9d58819
         //
         // Since mapping the proto field and finding the appropriate hooking point is very difficult,
         // 'Default audio track' patches has been implemented (like 'Default video quality' patches).
         if (forcedServerAdaptiveStreaming()) {
-            val audioTrackRecordClass = with(AudioTrackRecordToStringFingerprint) {
-                val definingClass = classDef.type
+            with(AudioTrackRecordToStringFingerprint) {
                 mapOf(
                     0 to "patch_getId",
                     1 to "patch_getDisplayName",
@@ -171,19 +183,14 @@ internal fun forceOriginalAudioPatch(
                     val fieldReference = instructionMatches[matchIndex].fieldReference
                     classDef.addPatchInterface(EXTENSION_AUDIO_TRACK_INTERFACE, methodName, fieldReference)
                 }
-
-                definingClass
             }
 
-            val setAudioTrackMethod =
-                getAudioTrackItemOnClickFingerprint(audioTrackRecordClass)
-                    .instructionMatches.last().methodReference
+            val setAudioTrackMethod = AudioTrackItemOnClickFingerprint.instructionMatches.last().methodReference
 
             val playerControllerClass = setAudioTrackMethod.definingClass
 
             val audioTrackRecordArrayField =
-                getCurrentAudioFormatConstructorFingerprint(audioTrackRecordClass)
-                    .instructionMatches.last().fieldReference
+                CurrentAudioFormatConstructorFingerprint.instructionMatches.last().fieldReference
 
             getSetVideoQualityListFingerprint(
                 audioVideoFormatClass = audioTrackRecordArrayField.definingClass,
