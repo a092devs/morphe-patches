@@ -86,6 +86,29 @@ public final class PlaybackSessionPatch {
         @Nullable Object patch_sessionPlaylistPanel();
     }
 
+    private static final Map<Object, Descriptor> descriptorAdapters = new java.util.WeakHashMap<>();
+    private static final Map<Descriptor, Object> rawDescriptors = new java.util.WeakHashMap<>();
+
+    public static void registerDescriptor(Object raw, Descriptor adapter) {
+        if (raw != null && adapter != null) {
+            descriptorAdapters.put(raw, adapter);
+            rawDescriptors.put(adapter, raw);
+        }
+    }
+
+    @Nullable
+    private static Descriptor asDescriptor(@Nullable Object obj) {
+        if (obj instanceof Descriptor d) return d;
+        return obj == null ? null : descriptorAdapters.get(obj);
+    }
+
+    @Nullable
+    private static Object unwrapDescriptor(@Nullable Descriptor d) {
+        if (d == null) return null;
+        Object raw = rawDescriptors.get(d);
+        return raw != null ? raw : d;
+    }
+
     public record Account(String id, boolean incognito) {}
 
     // The router can queue a command. Give each attempt its own identity, even for the same saved video.
@@ -667,7 +690,8 @@ public final class PlaybackSessionPatch {
             }
             if (!enabled() || request != restoring) return null;
             var snapshot = request.snapshot();
-            if (!(original instanceof Descriptor descriptor) || !snapshot.account().equals(currentAccount())
+            Descriptor descriptor = asDescriptor(original);
+            if (descriptor == null || !snapshot.account().equals(currentAccount())
                     || !snapshot.videoId().equals(descriptor.patch_sessionVideoId())) {
                 Logger.printDebug(() -> "Playback session watch descriptor no longer matches the restore request");
                 cancelStartup();
@@ -677,7 +701,7 @@ public final class PlaybackSessionPatch {
             OpenVideosFullscreenHookPatch.keepVideoMinimized(snapshot.videoId());
             RestoredMiniplayerControls.refresh();
             Logger.printDebug(() -> "Prepared paused playback session in the miniplayer");
-            return descriptor;
+            return unwrapDescriptor(descriptor);
         } catch (Exception ex) {
             cancelStartup();
             Logger.printException(() -> "Could not prepare paused watch session", ex);
@@ -687,7 +711,8 @@ public final class PlaybackSessionPatch {
 
     static void onRegularWatchCommand(Object original) {
         var watch = restoredWatch;
-        if (watch != null && original instanceof Descriptor descriptor
+        Descriptor descriptor = asDescriptor(original);
+        if (watch != null && descriptor != null
                 && watch.videoId.equals(descriptor.patch_sessionVideoId())) return;
         if (checkingStartup || restoring != null) {
             Logger.printDebug(() -> "Playback session restore canceled by another watch command");
@@ -721,7 +746,8 @@ public final class PlaybackSessionPatch {
         try {
             var request = restoring;
             var snapshot = request == null ? null : request.snapshot();
-            if (snapshot != null && usesShortsPlayer(snapshot) && original instanceof Descriptor descriptor
+            Descriptor descriptor = asDescriptor(original);
+            if (snapshot != null && usesShortsPlayer(snapshot) && descriptor != null
                     && snapshot.videoId().equals(descriptor.patch_sessionVideoId())) {
                 descriptor.patch_startSessionPaused();
                 restoredShort = snapshot.videoId();

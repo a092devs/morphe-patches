@@ -74,6 +74,20 @@ public final class SmoothSeekbarPatch {
      * Progress of each seekbar. The player keeps several seekbars, which are all updated.
      */
     private static final Map<View, SeekbarProgress> seekbars = new WeakHashMap<>();
+    private static final Map<View, ProgressBar> progressBarAdapters = new WeakHashMap<>();
+
+    public static void registerProgressBar(View seekbar, ProgressBar adapter) {
+        if (seekbar != null && adapter != null) {
+            progressBarAdapters.put(seekbar, adapter);
+        }
+    }
+
+    private static ProgressBar asProgressBar(View seekbar) {
+        if (seekbar instanceof ProgressBar) {
+            return (ProgressBar) seekbar;
+        }
+        return progressBarAdapters.get(seekbar);
+    }
 
     private static final class SeekbarProgress {
         /**
@@ -144,10 +158,14 @@ public final class SmoothSeekbarPatch {
                 seekbars.put(seekbar, progress);
             }
 
+            ProgressBar bar = asProgressBar(seekbar);
+            if (bar == null) {
+                return;
+            }
             progress.playedRect = played;
             progress.playedRight = played.right;
             progress.drawnRight = played.right;
-            progress.playedTime = ((ProgressBar) seekbar).patch_getProgressTime();
+            progress.playedTime = bar.patch_getProgressTime();
             // The first draw after an update always checks if the playback goes on.
             progress.drawnTime = -1;
         } catch (Exception ex) {
@@ -192,7 +210,10 @@ public final class SmoothSeekbarPatch {
                 return;
             }
 
-            ProgressBar bar = (ProgressBar) seekbar;
+            ProgressBar bar = asProgressBar(seekbar);
+            if (bar == null) {
+                return;
+            }
             Rect bounds = bar.patch_getProgressBarBounds();
             final long duration = bar.patch_getProgressDuration();
             final int width = bounds.width();
