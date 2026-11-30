@@ -437,8 +437,9 @@ public final class AmbientLightController {
                 seeThroughDrawables.put(drawable, Boolean.TRUE);
                 // A drawable keeps the color it has when it is given the color 0. One that was
                 // drawn with its own color before, as a header that has moved out of its list
-                // to stick to the top, would stay opaque.
-                return replacement == 0 ? pageColor & 0x00FFFFFF : replacement;
+                // to stick to the top or a reopened comment panel, would stay opaque.
+                // Keep one RGB bit set so a black page is also distinguishable from the sentinel.
+                return replacement == 0 ? (pageColor & 0x00FFFFFF) | 1 : replacement;
             }
 
             seeThroughDrawables.remove(drawable);
