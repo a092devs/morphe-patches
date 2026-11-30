@@ -797,20 +797,27 @@ public final class MusicGlassNavigationBar {
                         // The height of the bar follows from its padding.
                         final int buttonsHeight = tabs.getHeight();
                         final int contentHeight = buttons.contentHeight();
-                        final int contentTop = laidOutButton.getTop() + buttons.contentTop;
+                        final int[] barLoc = new int[2];
+                        final int[] btnLoc = new int[2];
+                        pivotBar.getLocationInWindow(barLoc);
+                        laidOutButton.getLocationInWindow(btnLoc);
+                        final int actualButtonTop = btnLoc[1] - barLoc[1];
+                        final int contentTopInButtons = laidOutButton.getTop() + buttons.contentTop;
                         final int capsuleHeight = GlassNavigationBarLayout.getCapsuleHeight(
                                 buttonsHeight, contentHeight, heightPercent);
-                        final int capsuleTopInButtons = contentTop - (capsuleHeight - contentHeight) / 2;
+                        final int capsuleTopInButtons = contentTopInButtons - (capsuleHeight - contentHeight) / 2;
                         final int paddingTop = Math.max(0, TOP_ROOM - capsuleTopInButtons);
-                        final int capsuleTop = paddingTop + capsuleTopInButtons;
+                        // Use actual screen-relative position of the button so the capsule stays centered
+                        // around the icons/labels even if PivotBar ignores paddingTop or translates tabs.
+                        final int actualContentTop = actualButtonTop + buttons.contentTop;
+                        final int capsuleTop = Math.max(TOP_ROOM, actualContentTop - (capsuleHeight - contentHeight) / 2);
                         final int capsuleBottom = capsuleTop + capsuleHeight;
 
                         // The room needed between the bottom of the capsule and the bottom of the screen.
                         final int neededRoom = Math.max(FLOATING_ROOM,
                                 getSystemBottomRoom(pivotBar) - MAX_SYSTEM_ROOM_OVERLAP);
-                        final int roomBelowButtons = paddingTop + buttonsHeight - capsuleBottom;
                         final int roomBelowBar = getRoomBelow(pivotBar);
-                        final int paddingBottom = Math.max(0, neededRoom - roomBelowButtons - roomBelowBar);
+                        final int paddingBottom = Math.max(0, neededRoom - (paddingTop + buttonsHeight - capsuleBottom) - roomBelowBar);
 
                         capsuleHost.set(tabs.getLeft() + horizontalPadding, capsuleTop,
                                 tabs.getRight() - horizontalPadding, capsuleBottom);

@@ -219,6 +219,9 @@ public final class GlassNavigationBarLayout {
                         icon = group.findViewById(iconId);
                     }
                 }
+                if (icon == null) {
+                    icon = findFirstImageView(group);
+                }
                 View label = group.findViewById(labelId);
                 if (icon != null) contents.add(icon);
                 if (label != null) contents.add(label);
@@ -250,6 +253,21 @@ public final class GlassNavigationBarLayout {
             minWidth = Math.max(minWidth, button.getMinimumWidth());
         }
         return new Buttons(buttons, contentWidth, minWidth, contentTop, contentBottom);
+    }
+
+    @Nullable
+    private static View findFirstImageView(ViewGroup group) {
+        for (int i = 0, count = group.getChildCount(); i < count; i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof android.widget.ImageView && child.getVisibility() == View.VISIBLE) {
+                return child;
+            }
+            if (child instanceof ViewGroup childGroup) {
+                View found = findFirstImageView(childGroup);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     /**
