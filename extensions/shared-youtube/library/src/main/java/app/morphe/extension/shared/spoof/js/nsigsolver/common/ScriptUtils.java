@@ -26,7 +26,9 @@ public class ScriptUtils {
 
         String fixedFilename = filename
                 .replace("nsigsolver/", "")
-                .replace(".js", "");
+                .replace(".js", "")
+                .replace('-', '_')
+                .replace('.', '_');
 
         return ResourceUtils.getRawResource(fixedFilename);
     }
