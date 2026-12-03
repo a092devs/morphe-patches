@@ -18,7 +18,6 @@ import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.preference.Preference;
-import android.util.Pair;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -209,16 +208,12 @@ public class AppIconPatch {
     private static void showPickerDialog(Context context, @Nullable RedditIcon current) {
         List<RedditIcon> icons = RedditIcon.getAvailableIcons(context);
 
-        Pair<Dialog, LinearLayout> dialogPair = CustomDialog.create(
-                context,
-                str("morphe_app_icon_choose_title"),
-                null, null, null, null,
-                () -> {}, // Cancel action
-                null, null, true
-        );
+        CustomDialog customDialog = new CustomDialog.Builder(context)
+                .setTitle(str("morphe_app_icon_choose_title"))
+                .setCancelButton()
+                .build();
 
-        Dialog dialog = dialogPair.first;
-        LinearLayout mainLayout = dialogPair.second;
+        Dialog dialog = customDialog.getDialog();
 
         java.util.function.Consumer<RedditIcon> onSelect = selected -> {
             dialog.dismiss();
@@ -238,7 +233,7 @@ public class AppIconPatch {
         LinearLayout.LayoutParams listViewParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f);
 
-        mainLayout.addView(listView, mainLayout.getChildCount() - 1, listViewParams);
+        customDialog.addContent(listView, listViewParams);
 
         listView.setOnItemClickListener((parent, view, position, id) -> {
             onSelect.accept(icons.get(position));
@@ -248,19 +243,15 @@ public class AppIconPatch {
     }
 
     private static void confirmAndApply(Context context, RedditIcon selected) {
-        CustomDialog.create(
-                context,
-                str("morphe_settings_restart_title"),
-                str("morphe_settings_restart_dialog_message"),
-                null,
-                str("morphe_settings_restart"),
-                () -> {
+        new CustomDialog.Builder(context)
+                .setTitle(str("morphe_settings_restart_title"))
+                .setMessage(str("morphe_settings_restart_dialog_message"))
+                .setOkButton(str("morphe_settings_restart"), () -> {
                     applyIcon(context, selected);
                     Utils.restartApp(context);
-                },
-                () -> {}, // Cancel action
-                null, null, true
-        ).first.show();
+                })
+                .setCancelButton()
+                .show();
     }
 
     /**
@@ -294,13 +285,19 @@ public class AppIconPatch {
 
         } catch (SecurityException ex) {
             // Should never happen, no need to localize text.
-            CustomDialog.create(context, "Permission Denied",
-                    "Could not change the app icon. Try reinstalling the patched app: " + ex.getMessage(),
-                    null, context.getString(android.R.string.ok), () -> {}, () -> {}, null, null, true).first.show();
+            new CustomDialog.Builder(context)
+                    .setTitle("Permission Denied")
+                    .setMessage("Could not change the app icon. Try reinstalling the patched app: " + ex.getMessage())
+                    .setOkButton(context.getString(android.R.string.ok))
+                    .setCancelButton()
+                    .show();
         } catch (Exception ex) {
-            CustomDialog.create(context, "Error",
-                    "Failed to apply app icon: " + ex.getMessage(),
-                    null, context.getString(android.R.string.ok), () -> {}, () -> {}, null, null, true).first.show();
+            new CustomDialog.Builder(context)
+                    .setTitle("Error")
+                    .setMessage("Failed to apply app icon: " + ex.getMessage())
+                    .setOkButton(context.getString(android.R.string.ok))
+                    .setCancelButton()
+                    .show();
         }
     }
 
