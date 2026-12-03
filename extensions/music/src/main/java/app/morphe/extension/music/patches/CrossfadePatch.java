@@ -74,8 +74,10 @@ public class CrossfadePatch {
     public static final class CrossfadeAvailability implements Setting.Availability {
         @Override
         public boolean isAvailable() {
-            return SpoofVideoStreamsPatch.isPatchIncluded()
-                    && Settings.SPOOF_VIDEO_STREAMS_CLIENT_TYPE.isAvailable()
+            if (!SpoofVideoStreamsPatch.isPatchIncluded()) {
+                return true;
+            }
+            return Settings.SPOOF_VIDEO_STREAMS_CLIENT_TYPE.isAvailable()
                     && clientCanCrossfade(Settings.SPOOF_VIDEO_STREAMS_CLIENT_TYPE.get(),
                             !SharedYouTubeSettings.OAUTH2_REFRESH_TOKEN.get().isEmpty());
         }
