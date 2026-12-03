@@ -328,7 +328,10 @@ public abstract class AbstractPreferenceFragment extends PreferenceFragment {
             preferenceResourceName = "morphe_prefs";
         }
 
-        final var identifier = ResourceUtils.getIdentifier(ResourceType.XML, preferenceResourceName);
+        var identifier = ResourceUtils.getIdentifier(ResourceType.XML, preferenceResourceName);
+        if (identifier == 0 && !"morphe_prefs".equals(preferenceResourceName)) {
+            identifier = ResourceUtils.getIdentifier(ResourceType.XML, "morphe_prefs");
+        }
         if (identifier != 0) {
             addPreferencesFromResource(identifier);
         }
