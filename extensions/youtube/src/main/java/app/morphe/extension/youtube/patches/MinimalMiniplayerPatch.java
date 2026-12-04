@@ -250,9 +250,11 @@ public final class MinimalMiniplayerPatch {
     private static Drawable barFill;
 
     /**
-     * The part of the player the video of type 1 is drawn in while the player slides.
+     * The part of the player the video of type 1 is drawn in while the player slides,
+     * and the radius of its corners.
      */
     private static final Rect slideClipBounds = new Rect();
+    private static float slideVideoCornerRadius;
     private static boolean slideClipped;
 
     /**
@@ -338,6 +340,8 @@ public final class MinimalMiniplayerPatch {
     private static final List<View> viewsBehind = new ArrayList<>();
     private static final int[] glassPlayerLocation = new int[2];
     private static final int[] glassContainerLocation = new int[2];
+    private static final Rect lastGlassBounds = new Rect();
+    private static float lastGlassCornerRadius = Float.NaN;
     private static final int[] navigationCapsuleSpan = new int[2];
     private static final int[] seekbarLocation = new int[2];
 
@@ -475,17 +479,21 @@ public final class MinimalMiniplayerPatch {
             controlsLayout.setOnTouchListener(new View.OnTouchListener() {
                 float downX;
                 float downY;
+                boolean ignoreGesture;
 
                 @Override
                 public boolean onTouch(View view, MotionEvent event) {
                     switch (event.getActionMasked()) {
                         case MotionEvent.ACTION_DOWN:
+                            keepTouchFromParent(view);
+                            ignoreGesture = !isPlayerMinimized();
                             downX = event.getRawX();
                             downY = event.getRawY();
-                            keepTouchFromParent(view);
                             return true;
 
                         case MotionEvent.ACTION_UP:
+                            if (ignoreGesture || !isPlayerMinimized()) return true;
+
                             final float draggedUp = downY - event.getRawY();
 
                             if (-draggedUp > slop && !barAtTop) {
@@ -1025,6 +1033,26 @@ public final class MinimalMiniplayerPatch {
 
     /**
      * Injection point.
+     * <p>
+     * YouTube has put the children of the watch layout back in its own order, with the player in front
+     * of the bar of type 2.
+     */
+    public static void onWatchLayoutChildrenOrdered() {
+        if (!ENABLED || getCurrentMiniplayerType() != MINIMAL_BAR_2) return;
+
+        try {
+            // Not looked up here, the order is only changed once the player has been found.
+            View watchPlayer = watchPlayerRef.get();
+            if (watchPlayer != null) {
+                updateSlide(watchPlayer);
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "onWatchLayoutChildrenOrdered failure", ex);
+        }
+    }
+
+    /**
+     * Injection point.
      */
     public static void setBoundsController(MiniplayerBoundsController controller) {
         // Also kept for the other miniplayer types, to move them above the keyboard.
@@ -1170,12 +1198,24 @@ public final class MinimalMiniplayerPatch {
                 keepTouchFromParent(view);
             }
 
-            return false;
+            return !isPlayerMinimized();
         });
     }
 
     /**
+     * The contents fade in while the player is still sliding down to the bar, and acting on a touch
+     * then, such as expanding the player, leaves the player stopped halfway with the app no longer
+     * answering touches. Until the player is minimized the bar and its buttons take the touch and do
+     * nothing with it, and keep it from the watch layout as well, which would otherwise drag the player
+     * along with the finger behind the bar.
+     */
+    private static boolean isPlayerMinimized() {
+        return PlayerType.getCurrent() == PlayerType.WATCH_WHILE_MINIMIZED;
+    }
+
+    /**
      * Otherwise the watch layout intercepts the gesture and acts on it as well.
+     * The watch layout ends its own tracking of the gesture when asked to keep out of it.
      */
     private static void keepTouchFromParent(View view) {
         ViewParent parent = view.getParent();
@@ -1236,6 +1276,12 @@ public final class MinimalMiniplayerPatch {
      */
     private static final Rect restingBounds = new Rect();
 
+    /**
+     * The bounds a miniplayer other than the bar was last moved to above the keyboard,
+     * or empty if it was not moved.
+     */
+    private static final Rect liftedBounds = new Rect();
+
     private static WeakReference<View> otherWatchPlayerRef = new WeakReference<>(null);
 
     /**
@@ -1285,11 +1331,23 @@ public final class MinimalMiniplayerPatch {
     private static Rect aboveWindowBottom(Rect bounds, @Nullable View playerLayout) {
         // The margin YouTube itself keeps around its floating miniplayer.
         final int lowestBottom = windowBottomFor(playerLayout) - BAR_MARGIN;
-        if (bounds.bottom <= lowestBottom) return bounds;
+        if (bounds.bottom <= lowestBottom) {
+            liftedBounds.setEmpty();
+            return bounds;
+        }
 
         Rect moved = new Rect(bounds);
         moved.offset(0, lowestBottom - bounds.bottom);
+        liftedBounds.set(moved);
         return moved;
+    }
+
+    /**
+     * @return The bounds YouTube gave a miniplayer other than the bar, if the bounds are where it was
+     *         moved to above the keyboard, otherwise the bounds.
+     */
+    public static Rect getRestingBounds(Rect bounds) {
+        return !restingBounds.isEmpty() && bounds.equals(liftedBounds) ? restingBounds : bounds;
     }
 
     @Nullable
@@ -1422,8 +1480,7 @@ public final class MinimalMiniplayerPatch {
 
             if (uncover) {
                 watchPlayer.setClipBounds(slideClipped ? slideClipBounds : null);
-                roundVideo(watchPlayer, slideClipped ? slideClipBounds : null,
-                        glassCornerRadius(slideClipBounds.height()));
+                roundVideo(watchPlayer, slideClipped ? slideClipBounds : null, slideVideoCornerRadius);
                 return;
             }
 
@@ -1601,6 +1658,8 @@ public final class MinimalMiniplayerPatch {
         glassRef = new WeakReference<>(glass);
         glassContainerRef = new WeakReference<>(container);
         glassOriginalBackground = null;
+        lastGlassBounds.setEmpty();
+        lastGlassCornerRadius = Float.NaN;
 
         // A new glass is made for every new container, and again for the same container once the old
         // glass is garbage collected, so the listener is moved instead of added again. A view that is not
@@ -1649,8 +1708,43 @@ public final class MinimalMiniplayerPatch {
         if (container.getBackground() == glass) {
             // The theme may have changed, and the glass follows the player while it moves.
             glass.updateStyle();
-            container.invalidate();
+            if (hasGlassGeometryChanged(container)) {
+                container.invalidate();
+            }
+        } else {
+            lastGlassBounds.setEmpty();
+            lastGlassCornerRadius = Float.NaN;
         }
+    }
+
+    private static boolean hasGlassGeometryChanged(View container) {
+        View player = watchPlayer();
+        final int left;
+        final int top;
+        final int width;
+        final int height;
+        if (player == null || player.getWidth() <= 0 || player.getHeight() <= 0) {
+            left = 0;
+            top = 0;
+            width = container.getWidth();
+            height = container.getHeight();
+        } else {
+            player.getLocationInWindow(glassPlayerLocation);
+            container.getLocationInWindow(glassContainerLocation);
+            left = glassPlayerLocation[0] - glassContainerLocation[0];
+            top = glassPlayerLocation[1] - glassContainerLocation[1];
+            width = player.getWidth();
+            height = player.getHeight();
+        }
+        final float cornerRadius = glassCornerRadius(height) * slideCornerFraction();
+        if (lastGlassBounds.left == left && lastGlassBounds.top == top
+                && lastGlassBounds.width() == width && lastGlassBounds.height() == height
+                && Float.compare(lastGlassCornerRadius, cornerRadius) == 0) {
+            return false;
+        }
+        lastGlassBounds.set(left, top, left + width, top + height);
+        lastGlassCornerRadius = cornerRadius;
+        return true;
     }
 
     /**
@@ -1828,18 +1922,25 @@ public final class MinimalMiniplayerPatch {
             // The order is put back when the bar goes away. It also decides who gets a touch first,
             // and a bar left in front swallows the taps that should reach the expanded player.
             // Not from showControls(), which YouTube bypasses when it puts the bar up itself.
-            // Called for every bounds change, tick and frame of a slide, and does nothing once the order is set.
+            // Called for every bounds change, tick and frame of a slide, and only checks the order once it is set.
             final boolean over = inBarMode() || slideContentShown;
-            if (barDrawsOverPlayer != over) {
-                View barContainer = barContainerRef.get();
+            View barContainer = barContainerRef.get();
+            // YouTube can move the player in front of the bar again while the bar is up, which then stays
+            // hidden behind the video, also for the next videos. So the order is checked, not only remembered.
+            final boolean behindPlayer = over && barDrawsOverPlayer && barContainer != null
+                    && barContainer.getParent() instanceof ViewGroup parent
+                    && parent.indexOfChild(barContainer) < parent.indexOfChild(watchPlayer);
+            if (barDrawsOverPlayer != over || behindPlayer) {
                 if (barContainer != null && barContainer.getParent() instanceof ViewGroup parent) {
                     if (over) {
-                        barIndexInParent = parent.indexOfChild(barContainer);
+                        if (!barDrawsOverPlayer) {
+                            barIndexInParent = parent.indexOfChild(barContainer);
 
-                        originalBarBackground = barContainer.getBackground();
-                        // The video is the background, the controls on top of it already dim it.
-                        // The glass is drawn over the video instead, and dims it itself.
-                        barContainer.setBackground(GLASS ? glassFor(barContainer) : null);
+                            originalBarBackground = barContainer.getBackground();
+                            // The video is the background, the controls on top of it already dim it.
+                            // The glass is drawn over the video instead, and dims it itself.
+                            barContainer.setBackground(GLASS ? glassFor(barContainer) : null);
+                        }
                         parent.bringChildToFront(barContainer);
                     } else {
                         barContainer.setBackground(originalBarBackground);
@@ -1870,13 +1971,22 @@ public final class MinimalMiniplayerPatch {
 
         slideClipped = besideVideo;
         if (besideVideo) {
+            // The room the video has in the glass bar grows as far as the player is dragged towards the bar,
+            // as the contents fade in, so the video does not shrink at once when the player becomes the bar.
+            final float fadeStartHeight = width * 9 / 16f;
+            final int padding = GLASS_VIDEO_PADDING > 0 && fadeStartHeight > BAR_HEIGHT
+                    ? Math.round(GLASS_VIDEO_PADDING * Math.min(1f,
+                            Math.max(0f, (fadeStartHeight - height) / (fadeStartHeight - BAR_HEIGHT))))
+                    : 0;
+            final int paddedVideoWidth = videoWidthFor(height - 2 * padding);
             if (Utils.isRightToLeftLocale()) {
-                slideClipBounds.set(width - videoWidth, 0, width, height);
+                slideClipBounds.set(width - paddedVideoWidth - padding, padding, width - padding, height - padding);
             } else {
-                slideClipBounds.set(0, 0, videoWidth, height);
+                slideClipBounds.set(padding, padding, padding + paddedVideoWidth, height - padding);
             }
+            slideVideoCornerRadius = glassCornerRadius(height) - padding;
             watchPlayer.setClipBounds(slideClipBounds);
-            roundVideo(watchPlayer, slideClipBounds, glassCornerRadius(height));
+            roundVideo(watchPlayer, slideClipBounds, slideVideoCornerRadius);
         }
 
         if (GLASS) {

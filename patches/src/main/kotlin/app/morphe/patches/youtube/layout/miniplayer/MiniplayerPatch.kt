@@ -473,10 +473,30 @@ val miniplayerPatch = patch(
         }
 
         MiniplayerOffscreenHandlerFingerprint.classDef.apply {
+            val miniplayerRectField = MiniplayerOffscreenHandlerFingerprint.instructionMatches.first().fieldReference
             addPatchInterface(
                 CORNER_CONTROLLER_INTERFACE,
                 "patch_getMiniplayerRect",
-                MiniplayerOffscreenHandlerFingerprint.instructionMatches.first().fieldReference
+                miniplayerRectField
+            )
+
+            // The end of the running animation, or the rect the miniplayer has now.
+            val destinationField = MiniplayerAnimateToFingerprint.instructionMatches[0].fieldReference
+            val animatorField = MiniplayerAnimateToFingerprint.instructionMatches[2].fieldReference
+            addPatchInterface(
+                CORNER_CONTROLLER_INTERFACE,
+                "patch_getMiniplayerDestinationRect",
+                """
+                    iget-object v0, p0, $animatorField
+                    invoke-virtual { v0 }, Landroid/animation/ValueAnimator;->isRunning()Z
+                    move-result v0
+                    if-eqz v0, :not_animating
+                    iget-object v0, p0, $destinationField
+                    return-object v0
+                    :not_animating
+                    iget-object v0, p0, $miniplayerRectField
+                    return-object v0
+                """
             )
 
             // The corner index is the ordinal of the corner enum.
@@ -780,6 +800,17 @@ val miniplayerPatch = patch(
                 it.instructionMatches.first().index,
                 "invoke-static { p1 }, $MINIMAL_EXTENSION_CLASS->setBottomUiHeight(I)V"
             )
+        }
+
+        // YouTube puts the children of the watch layout back in its own order, with the player
+        // in front of the bar of type 2, which then has to be moved in front again.
+        WatchLayoutChildrenOrderFingerprint.method.apply {
+            findInstructionIndicesReversedOrThrow(Opcode.RETURN_VOID).forEach { index ->
+                addInstructionsAtControlFlowLabel(
+                    index,
+                    "invoke-static { }, $MINIMAL_EXTENSION_CLASS->onWatchLayoutChildrenOrdered()V"
+                )
+            }
         }
 
         // Exposed so the bar shape can be applied on demand. Only this setter runs the

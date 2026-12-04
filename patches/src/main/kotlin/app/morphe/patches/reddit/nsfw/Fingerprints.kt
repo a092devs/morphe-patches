@@ -298,6 +298,9 @@ internal object FilterValuesConstructorFingerprint : Fingerprint(
     )
 )
 
+/**
+ * Reddit 2026.47.0 and older.
+ */
 internal object LeaveIncognitoModeScreenCreateViewFingerprint : Fingerprint(
     definingClass = "Lcom/reddit/incognito/screens/leave/LeaveIncognitoModeScreen;",
     returnType = "Landroid/view/View;",
@@ -306,19 +309,61 @@ internal object LeaveIncognitoModeScreenCreateViewFingerprint : Fingerprint(
 
 /** The active user component is recreated when Reddit switches sessions. */
 internal object ActiveUserComponentFingerprint : Fingerprint(
-    definingClass = $$"Lcom/reddit/frontpage/di/RedditComponentHolder$asyncInit$1$2;",
+    // asyncInit$1$2 before 2026.49.0, asyncInit$2$2 after.
+    definingClass = $$"Lcom/reddit/frontpage/di/RedditComponentHolder$asyncInit$",
     name = "get",
     filters = listOf(
         methodCall(definingClass = "Lcom/reddit/frontpage/di/", parameters = emptyList(), returnType = "L")
     )
 )
 
-internal fun userComponentPreferencesFingerprint(
+/**
+ * Preference repository getter of the user component.
+ * Reddit 2026.46.0 and older.
+ */
+internal fun userComponentPreferencesLegacyFingerprint(
     componentType: String,
     preferenceRepositoryType: String
 ) = Fingerprint(
     parameters = emptyList(),
     returnType = preferenceRepositoryType,
+    custom = { _, classDef -> componentType in classDef.interfaces }
+)
+
+/**
+ * Reads the lazy preference repository of the user component.
+ * Reddit 2026.47.0 and newer, where the component has no getter for it.
+ */
+internal fun userComponentPreferencesFingerprint(
+    componentType: String,
+    preferenceRepositoryType: String
+) = Fingerprint(
+    filters = listOf(
+        // Holder of the lazy providers.
+        fieldAccess(
+            opcode = Opcode.IGET_OBJECT,
+            definingClass = "this"
+        ),
+        // Lazy preference repository.
+        fieldAccess(
+            opcode = Opcode.IGET_OBJECT,
+            location = MatchAfterWithin(3)
+        ),
+        methodCall(
+            name = "getValue",
+            parameters = emptyList(),
+            returnType = "Ljava/lang/Object;",
+            location = MatchAfterImmediately()
+        ),
+        opcode(
+            opcode = Opcode.MOVE_RESULT_OBJECT,
+            location = MatchAfterImmediately()
+        ),
+        checkCast(
+            type = preferenceRepositoryType,
+            location = MatchAfterImmediately()
+        )
+    ),
     custom = { _, classDef -> componentType in classDef.interfaces }
 )
 
