@@ -90,11 +90,20 @@ public final class JavaScriptManager {
      */
     private static final StringSetting PLAYER_JS_HASH =
             SharedYouTubeSettings.SPOOF_VIDEO_STREAMS_PLAYER_JS_HASH_VALUE;
+    private static boolean isQuackJsAvailable() {
+        try {
+            Class.forName("meow.nyx.quackjs.PlayerProgram");
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     /**
      * Whether to use QuackJS instead of yt-dlp-ejs.
      */
     private static final boolean USE_QUACK_JS =
-            SharedYouTubeSettings.SPOOF_VIDEO_STREAMS_PLAYER_JS_QUACK.get();
+            SharedYouTubeSettings.SPOOF_VIDEO_STREAMS_PLAYER_JS_QUACK.get() && isQuackJsAvailable();
     /**
      * Variant of JavaScript url.
      * If {@link #USE_QUACK_JS} is true, the player hints are fetched from the MetrolistGroup/faraday repository,
