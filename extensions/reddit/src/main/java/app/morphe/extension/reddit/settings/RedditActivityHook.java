@@ -39,7 +39,6 @@ import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 
-import app.morphe.extension.reddit.settings.assistant.RedditSettingsAssistantHost;
 import app.morphe.extension.reddit.settings.preference.RedditPreferenceFragment;
 import app.morphe.extension.reddit.settings.preference.RedditSettingsStyle;
 import app.morphe.extension.reddit.settings.search.RedditSearchViewController;
@@ -48,7 +47,6 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
-import app.morphe.extension.shared.patches.SettingsAssistantPatch;
 import app.morphe.extension.shared.patches.SettingsNamePatch;
 import app.morphe.extension.shared.settings.preference.AbstractPreferenceFragment;
 import app.morphe.extension.shared.ui.LanguageDirection;
@@ -578,9 +576,6 @@ public class RedditActivityHook {
                     searchContainer, fragmentContainer, fragment, this::closeSettings);
             currentSearchViewController = new WeakReference<>(searchViewController);
             fragment.setSearchViewController(searchViewController);
-            if (SettingsAssistantPatch.isPatchIncluded()) {
-                RedditSettingsAssistantHost.attach(searchViewController);
-            }
 
             return linearLayout;
         }
@@ -589,9 +584,6 @@ public class RedditActivityHook {
         public void onDestroyView() {
             if (currentSearchViewController.get() == searchViewController) {
                 currentSearchViewController.clear();
-            }
-            if (SettingsAssistantPatch.isPatchIncluded()) {
-                RedditSettingsAssistantHost.closeAssistant();
             }
             if (searchViewController != null) {
                 if (searchViewController.isSearchActive()) {

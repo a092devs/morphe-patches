@@ -1242,10 +1242,13 @@ public final class VideoInformation extends BaseVideoInformation {
             }
 
             // On extremely slow internet connections the index can initially be -1
-            VideoQualityInterface updatedCurrentQuality = qualities[Math.max(0, originalQualityIndex)];
+            int resolvedIndex = app.morphe.extension.youtube.patches.playback.quality.RememberVideoQualityPatch
+                    .applyDefaultQuality(qualities, menu, originalQualityIndex);
+            VideoQualityInterface updatedCurrentQuality = qualities[Math.max(0, resolvedIndex)];
             if (updatedCurrentQuality.patch_getResolution() != AUTOMATIC_VIDEO_QUALITY_VALUE) {
                 setCurrentQuality(updatedCurrentQuality);
             }
+            return resolvedIndex;
         } catch (Exception ex) {
             Logger.printException(() -> "setVideoQuality failure", ex);
         }

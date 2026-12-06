@@ -164,6 +164,12 @@ public class RememberVideoQualityPatch {
      */
     private static volatile String lastQualityDecisionLog = "";
 
+    /**
+     * Last "videoId:resolution" that {@link #applyDefaultQuality(VideoQualityInterface[], VideoQualityMenuInterface, int)}
+     * applied, to avoid re-applying the same quality in a loop.
+     */
+    private static volatile String lastAutoAppliedQualityKey = "";
+
     static {
         // A quality selected by the user is used for its video until another video plays or its player closes,
         // such as when the video is loaded again after the app returns from the background.
@@ -195,6 +201,7 @@ public class RememberVideoQualityPatch {
     private static void clearRegularSelectedQuality() {
         regularSelectedQualityVideoId = "";
         clearVideoBufferTimeUs = -1;
+        lastAutoAppliedQualityKey = "";
     }
 
     private static void clearShortsSelectedQuality() {
@@ -802,6 +809,81 @@ public class RememberVideoQualityPatch {
         } catch (Exception ex) {
             Logger.printException(() -> "getLastSelectedVideoQuality failure", ex);
             return -1;
+        }
+    }
+
+    /**
+     * Applies the configured default quality (or the highest available quality below it)
+     * when YouTube initially picks a lower automatic resolution before qualities were known.
+     *
+     * @return The quality index to use.
+     */
+    public static int applyDefaultQuality(@Nullable VideoQualityInterface[] qualities,
+                                          @Nullable VideoQualityMenuInterface menu,
+                                          int originalQualityIndex) {
+        try {
+            if (qualities == null || qualities.length == 0 || menu == null
+                    || getUserSelectedQuality() != null) {
+                return originalQualityIndex;
+            }
+
+            final int defaultQuality = getDefaultQualityResolution();
+            if (defaultQuality == VideoInformation.AUTOMATIC_VIDEO_QUALITY_VALUE) {
+                return originalQualityIndex;
+            }
+
+            final String videoId = VideoInformation.getVideoId();
+            final int preferredQuality = getDecodableResolution(
+                    videoId.isEmpty() ? null : videoFormatSizes.get(videoId), defaultQuality);
+            int targetIndex = -1;
+            int targetResolution = -1;
+            // Qualities are ordered from largest to smallest, with index 0 being 'Auto'.
+            for (int i = 0; i < qualities.length; i++) {
+                final VideoQualityInterface quality = qualities[i];
+                final int resolution = quality.patch_getResolution();
+                if (resolution != VideoInformation.AUTOMATIC_VIDEO_QUALITY_VALUE
+                        && resolution <= preferredQuality
+                        && !VideoInformation.isPremiumVideoQuality(quality)
+                        && isQualityPlayable(quality)) {
+                    targetIndex = i;
+                    targetResolution = resolution;
+                    break;
+                }
+            }
+            if (targetIndex < 0) {
+                return originalQualityIndex;
+            }
+
+            final int originalResolution = (originalQualityIndex >= 0 && originalQualityIndex < qualities.length)
+                    ? qualities[originalQualityIndex].patch_getResolution()
+                    : VideoInformation.AUTOMATIC_VIDEO_QUALITY_VALUE;
+            if (originalResolution == targetResolution) {
+                return originalQualityIndex;
+            }
+
+            final String applyKey = (videoId.isEmpty() ? String.valueOf(System.identityHashCode(qualities)) : videoId)
+                    + ":" + targetResolution;
+            if (applyKey.equals(lastAutoAppliedQualityKey)) {
+                return originalQualityIndex;
+            }
+            lastAutoAppliedQualityKey = applyKey;
+
+            final int finalTargetResolution = targetResolution;
+            Logger.printDebug(() -> "applyDefaultQuality: videoId=" + videoId
+                    + " default=" + defaultQuality + " preferred=" + preferredQuality
+                    + " target=" + finalTargetResolution + " original=" + originalResolution);
+            if (!videoId.isEmpty() && !VideoInformation.isLiveStream()
+                    && (originalResolution == VideoInformation.AUTOMATIC_VIDEO_QUALITY_VALUE
+                        || originalResolution < targetResolution)) {
+                clearVideoBufferVideoId = videoId;
+                final long videoTime = VideoInformation.getVideoTime();
+                clearVideoBufferTimeUs = videoTime >= 0 ? videoTime * 1000 : 0;
+            }
+            menu.patch_setQuality(qualities[targetIndex]);
+            return targetIndex;
+        } catch (Exception ex) {
+            Logger.printException(() -> "applyDefaultQuality failure", ex);
+            return originalQualityIndex;
         }
     }
 
