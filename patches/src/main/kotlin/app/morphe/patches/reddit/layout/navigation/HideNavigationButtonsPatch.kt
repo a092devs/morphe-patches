@@ -245,7 +245,8 @@ val hideNavigationButtonsPatch = patch(
                     """
                 )
 
-                // Builds the signed-in user's profile screen, or returns null while signed out.
+                // Builds the signed-in user's profile screen opened at the destination named by the parameter,
+                // or returns null while signed out.
                 addPatchInterface(
                     EXTENSION_NAVIGATION_SCREEN_INTERFACE,
                     "patch_createProfileScreen",
@@ -260,7 +261,8 @@ val hideNavigationButtonsPatch = patch(
                         move-result-object v0
                         if-eqz v0, :signed_out
                         new-instance v1, Lcom/reddit/profile/ui/screens/detail/ProfileDetailsScreen;
-                        sget-object v2, Lcom/reddit/profile/navigation/UserProfileDestination;->POSTS:Lcom/reddit/profile/navigation/UserProfileDestination;
+                        invoke-static { p1 }, Lcom/reddit/profile/navigation/UserProfileDestination;->valueOf(Ljava/lang/String;)Lcom/reddit/profile/navigation/UserProfileDestination;
+                        move-result-object v2
                         const/4 v3, 0x0
                         invoke-direct { $profileScreenArguments }, $profileScreenConstructor
                         return-object v1
@@ -342,6 +344,11 @@ val hideNavigationButtonsPatch = patch(
                 val buttonMatch = it.instructionMatches.last()
                 val buttonMethod = buttonMatch.methodReference
                 val buttonParameters = buttonMethod.parameterTypes
+                // Any style of the class with the Brand style, from which the extension finds the Brand style.
+                val brandStyleClass = BrandButtonStyleToStringFingerprint.originalClassDef
+                val brandClassStyleField = brandStyleClass.staticFields.first { field ->
+                    field.type == brandStyleClass.type
+                }
 
                 // Draws an icon-only Brand style XSmall button, like the app's own top bar buttons.
                 // 0xc30, 0x6 and 0x19f4 are the Compose changed and default flags for the arguments passed here.
@@ -367,7 +374,8 @@ val hideNavigationButtonsPatch = patch(
                         const/4 v8, 0x0
                         const/4 v9, 0x0
                         sget-object v10, $plainStyleField
-                        invoke-static { v10 }, $EXTENSION_PROFILE_BUTTON_CLASS->getBrandStyle(Ljava/lang/Object;)Ljava/lang/Object;
+                        sget-object v11, $brandClassStyleField
+                        invoke-static { v10, v11 }, $EXTENSION_PROFILE_BUTTON_CLASS->getBrandStyle(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
                         move-result-object v10
                         check-cast v10, ${buttonParameters[9]}
                         sget-object v11, Lcom/reddit/ui/compose/ds/ButtonSize;->XSmall:Lcom/reddit/ui/compose/ds/ButtonSize;

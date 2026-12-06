@@ -15,6 +15,7 @@ import android.app.Activity;
 import android.content.pm.PackageInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -42,6 +43,7 @@ import com.google.protobuf.WireFormat;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
+import java.lang.reflect.InvocationHandler;
 import java.nio.ByteBuffer;
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -764,6 +766,68 @@ public final class WebsiteSession {
     }
 
     /**
+     * Client hints of Edge on Linux, as the user agent of the desktop website names it
+     * (see {@link ClientType#getUserAgent()}). The WebView names itself Android WebView on a phone
+     * in navigator.userAgentData and in the Sec-CH-UA headers, whatever its user agent is.
+     * They are set through the WebView support library of the WebView, as androidx.webkit does,
+     * since the app does not have androidx.webkit under a known name.
+     */
+    private static void setDesktopUserAgentMetadata(WebSettings settings) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return;
+        }
+        try {
+            PackageInfo info = WebView.getCurrentWebViewPackage();
+            String fullVersion = info == null ? null : info.versionName;
+            if (fullVersion == null || !fullVersion.matches("\\d+(\\.\\d+){3}")) {
+                Logger.printDebug(() -> "Website session: unknown WebView version, the client hints are not set");
+                return;
+            }
+            String majorVersion = fullVersion.substring(0, fullVersion.indexOf('.'));
+            Map<String, Object> metadata = new HashMap<>();
+            metadata.put("BRAND_VERSION_LIST", new String[][]{
+                    {"Not:A-Brand", "99", "99.0.0.0"},
+                    {"Microsoft Edge", majorVersion, majorVersion + ".0.0.0"},
+                    {"Chromium", majorVersion, fullVersion},
+            });
+            metadata.put("FULL_VERSION", fullVersion);
+            metadata.put("PLATFORM", "Linux");
+            metadata.put("PLATFORM_VERSION", "");
+            metadata.put("ARCHITECTURE", "x86");
+            metadata.put("MODEL", "");
+            metadata.put("MOBILE", false);
+            metadata.put("BITNESS", 64);
+            metadata.put("WOW64", false);
+            metadata.put("FORM_FACTORS", new String[]{"Desktop"});
+
+            ClassLoader loader = WebView.getWebViewClassLoader();
+            InvocationHandler factory = (InvocationHandler) Class.forName(
+                            "org.chromium.support_lib_glue.SupportLibReflectionUtil", false, loader)
+                    .getMethod("createWebViewProviderFactory").invoke(null);
+            Class<?> factoryInterface = Class.forName(
+                    "org.chromium.support_lib_boundary.WebViewProviderFactoryBoundaryInterface", false, loader);
+            String[] features = (String[]) factory.invoke(null,
+                    factoryInterface.getMethod("getSupportedFeatures"), null);
+            if (features == null || !Arrays.asList(features).contains("USER_AGENT_METADATA")) {
+                Logger.printDebug(() -> "Website session: the WebView cannot set the client hints");
+                return;
+            }
+            InvocationHandler converter = (InvocationHandler) factory.invoke(null,
+                    factoryInterface.getMethod("getWebkitToCompatConverter"), null);
+            Class<?> converterInterface = Class.forName(
+                    "org.chromium.support_lib_boundary.WebkitToCompatConverterBoundaryInterface", false, loader);
+            InvocationHandler compatSettings = (InvocationHandler) converter.invoke(null,
+                    converterInterface.getMethod("convertSettings", WebSettings.class), new Object[]{settings});
+            Class<?> settingsInterface = Class.forName(
+                    "org.chromium.support_lib_boundary.WebSettingsBoundaryInterface", false, loader);
+            compatSettings.invoke(null, settingsInterface.getMethod("setUserAgentMetadataFromMap", Map.class),
+                    new Object[]{metadata});
+        } catch (Throwable ex) {
+            Logger.printInfo(() -> "Website session: could not set the client hints", new Exception(ex));
+        }
+    }
+
+    /**
      * Forgets the sessions and closes the pages, for example after a sign in or a sign-out.
      */
     static void reset() {
@@ -1240,6 +1304,7 @@ public final class WebsiteSession {
                 settings.setJavaScriptEnabled(true);
                 settings.setLoadsImagesAutomatically(false);
                 settings.setUserAgentString(ClientType.WEB.getUserAgent());
+                setDesktopUserAgentMetadata(settings);
                 webView.setVisibility(View.INVISIBLE);
                 webView.setWebViewClient(new WebViewClient() {
                     @Override
@@ -1587,6 +1652,9 @@ public final class WebsiteSession {
             settings.setMediaPlaybackRequiresUserGesture(false);
             settings.setLoadsImagesAutomatically(false);
             settings.setUserAgentString(client.getUserAgent());
+            if (client == ClientType.WEB) {
+                setDesktopUserAgentMetadata(settings);
+            }
             webView.addJavascriptInterface(new Bridge(this), JS_INTERFACE);
             //noinspection WrongConstant
             webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);

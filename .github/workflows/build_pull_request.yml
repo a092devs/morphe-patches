@@ -28,7 +28,12 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-          cache: 'gradle'
+
+      - name: Cache Gradle
+        uses: burrunan/gradle-cache-action@v3
+        
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
 
       - name: Test
         timeout-minutes: 30
