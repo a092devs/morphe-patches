@@ -208,6 +208,17 @@ internal val keepPagesPatch = patch(
                     """
                 )
             }
+
+            // Before Android 11, the views of the hidden pages are moved after the view of the page shown.
+            val fragmentViewField = FragmentRequireViewFingerprint.instructionMatches.first().fieldReference
+            addPatchInterface(
+                EXTENSION_PANE_FRAGMENT_INTERFACE,
+                "patch_getView",
+                """
+                    iget-object v0, p0, $fragmentViewField
+                    return-object v0
+                """
+            )
         }
 
         mutableClassDefBy(DEFAULT_TABS_BAR_CLASS).apply {
@@ -407,6 +418,10 @@ internal val keepPagesPatch = patch(
         InlinePlaybackLifecycleControllerFingerprint.matchAll().map { it.classDef.type }.distinct()
             .forEach { controllerType ->
                 mutableClassDefBy(controllerType).apply {
+                    // A match is cached, so clear it before matching in the next controller class.
+                    InlinePlaybackStopFingerprint.clearMatch()
+                    InlinePlaybackLifecycleControllerConstructorFingerprint.clearMatch()
+
                     val stopMethod = InlinePlaybackStopFingerprint.match(this).method
                     addPatchInterface(
                         EXTENSION_INLINE_PLAYBACK_CONTROLLER_INTERFACE,
