@@ -79,6 +79,8 @@ public final class AdsFilter extends Filter {
     private final ByteArrayFilterGroup productCardBuffer;
     private final StringFilterGroup shortsPaidPromotionLabel;
     private final ByteArrayFilterGroup shortsPaidPromotionLabelBuffer;
+    private final StringFilterGroup sponsoredElement;
+    private final ByteArrayFilterGroup sponsoredElementBuffer;
 
     public AdsFilter() {
         exceptions.addPatterns(
@@ -219,6 +221,17 @@ public final class AdsFilter extends Filter {
                 "shopping_overlay.e" // Video player overlay shopping links.
         );
 
+        sponsoredElement = new StringFilterGroup(
+                Settings.HIDE_GENERAL_ADS,
+                ".g#g"
+        );
+
+        sponsoredElementBuffer = new ByteArrayFilterGroup(
+                null,
+                "*Sponsored",
+                "Sponsored - "
+        );
+
         addPathCallbacks(
                 buyMovieAd,
                 generalAds,
@@ -231,6 +244,7 @@ public final class AdsFilter extends Filter {
                 selfSponsor,
                 shoppingLinks,
                 shortsPaidPromotionLabel,
+                sponsoredElement,
                 viewProducts
         );
     }
@@ -263,6 +277,10 @@ public final class AdsFilter extends Filter {
 
         if (matchedGroup == shortsPaidPromotionLabel) {
             return Utils.contains(path, "|button.e") && shortsPaidPromotionLabelBuffer.check(buffer).isFiltered();
+        }
+
+        if (matchedGroup == sponsoredElement) {
+            return sponsoredElementBuffer.check(buffer).isFiltered();
         }
 
         if (accessibility != null && (accessibility.startsWith("Sponsored") || accessibility.contains("Sponsored · ") || accessibility.contains("Sponsored - "))) {

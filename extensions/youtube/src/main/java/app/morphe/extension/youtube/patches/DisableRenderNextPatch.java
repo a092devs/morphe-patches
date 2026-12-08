@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
+import app.morphe.extension.youtube.settings.Settings;
 
 @SuppressWarnings("unused")
 public final class DisableRenderNextPatch {
@@ -33,6 +34,23 @@ public final class DisableRenderNextPatch {
             new byte[]{(byte) 0xEA, (byte) 0xEB, (byte) 0xD2, (byte) 0xFF, 0x0E}
     );
 
+    private static final ByteArrayFilterGroup AD_ELEMENT_GROUP = new ByteArrayFilterGroup(
+            Settings.HIDE_GENERAL_ADS,
+            ".g#g"
+    );
+
+    private static final ByteArrayFilterGroup AD_SPONSORED_TEXT = new ByteArrayFilterGroup(
+            Settings.HIDE_GENERAL_ADS,
+            "*Sponsored",
+            "Sponsored - "
+    );
+
+    private static final ByteArrayFilterGroup SHORTS_ELEMENTS = new ByteArrayFilterGroup(
+            null,
+            "reel_",
+            "shorts_"
+    );
+
     private static final byte[] EMPTY_ELEMENT = new byte[0];
 
     /**
@@ -51,8 +69,15 @@ public final class DisableRenderNextPatch {
             return null;
         }
 
-        if (STYLE_SHEET.check(element).isFiltered() && CLASS_PROPERTIES.check(element).isFiltered()) {
-            Logger.printDebug(() -> "Element styled with CSS, RenderNext enablement check is kept");
+        if (AD_ELEMENT_GROUP.check(element).isFiltered() && AD_SPONSORED_TEXT.check(element).isFiltered()) {
+            Logger.printDebug(() -> "Sponsored .g#g element forced to Litho so AdsFilter can hide it");
+            return EMPTY_ELEMENT;
+        }
+
+        if (SHORTS_ELEMENTS.check(element).isFiltered()
+                || STYLE_SHEET.check(element).isFiltered()
+                || CLASS_PROPERTIES.check(element).isFiltered()) {
+            Logger.printDebug(() -> "Element styled with CSS or Shorts, RenderNext enablement check is kept");
             return element;
         }
 
