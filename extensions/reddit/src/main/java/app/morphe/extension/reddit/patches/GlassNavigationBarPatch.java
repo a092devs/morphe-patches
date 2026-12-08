@@ -500,12 +500,15 @@ public final class GlassNavigationBarPatch {
         return false; // Modified during patching.
     }
 
+    public static final class FeatureSupport {
+        public static volatile boolean searchButtonSupported;
+    }
+
     /**
      * @return If the app version supports the search button.
      */
-    @SuppressWarnings("SameReturnValue")
     public static boolean isSearchButtonSupported() {
-        return false; // Modified during patching.
+        return FeatureSupport.searchButtonSupported;
     }
 
     /**
