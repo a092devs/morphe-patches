@@ -116,8 +116,8 @@ function jscw(input) {
         };
     }
 
-    // Call the underlying jsc() function
-    var output = jsc(jscInput);
+    // Call the underlying jsc() function, the default export of the solver module
+    var output = jsc.default(jscInput);
 
     // If we got preprocessed player back, cache it
     if (output.preprocessed_player && !_playerCache.isPreprocessed) {
