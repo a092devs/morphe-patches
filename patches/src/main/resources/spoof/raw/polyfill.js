@@ -104,3 +104,15 @@ try {
     return this.toString();
   }
 }
+
+// The solver loads its parser and code generator as modules,
+// which are the globals of the meriyah and astring scripts loaded after this one.
+if (typeof require === 'undefined') {
+  globalThis.require = function (name) {
+    const module = globalThis[name];
+    if (!module) {
+      throw new Error("Missing library: " + name);
+    }
+    return module;
+  };
+}
