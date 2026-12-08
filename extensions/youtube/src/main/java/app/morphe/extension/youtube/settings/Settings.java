@@ -218,6 +218,9 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_VIDEO_LABELS = new BooleanSetting("morphe_hide_video_labels", TRUE);
     public static final BooleanSetting HIDE_VIDEO_THUMBNAIL = new BooleanSetting("morphe_hide_video_thumbnail", FALSE);
     public static final BooleanSetting HIDE_VIEW_COUNT = new BooleanSetting("morphe_hide_view_count", FALSE);
+    public static final BooleanSetting HIDE_VIEW_CHANNEL_BUTTON = new BooleanSetting("morphe_hide_view_channel_button", FALSE);
+    public static final BooleanSetting HIDE_VISIT_CHANNEL_BUTTON = new BooleanSetting("morphe_hide_visit_channel_button", FALSE);
+    public static final BooleanSetting HIDE_VISIT_COMMUNITY_BUTTON = new BooleanSetting("morphe_hide_visit_community_button", FALSE);
     public static final BooleanSetting HIDE_WEB_SEARCH_RESULTS = new BooleanSetting("morphe_hide_web_search_results", TRUE);
     public static final BooleanSetting HIDE_YOU_MAY_LIKE_SECTION = new BooleanSetting("morphe_hide_you_may_like_section", TRUE, true);
     public static final BooleanSetting HIDE_YOUTUBE_DOODLES = new BooleanSetting("morphe_hide_youtube_doodles", TRUE, true, "morphe_hide_youtube_doodles_user_dialog_message");
@@ -276,6 +279,10 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_POSTS_SHELF = new BooleanSetting("morphe_hide_posts_shelf", TRUE);
     public static final BooleanSetting HIDE_STORE_BUTTON = new BooleanSetting("morphe_hide_store_button", TRUE);
     public static final BooleanSetting HIDE_SUBSCRIBE_BUTTON_IN_CHANNEL_PAGE = new BooleanSetting("morphe_hide_subscribe_button_in_channel_page", FALSE);
+
+    // Daily video limit (Feed)
+    public static final BooleanSetting DAILY_VIDEO_LIMIT_ENABLED = new BooleanSetting("morphe_daily_video_limit_enabled", FALSE, true);
+    public static final IntegerSetting DAILY_VIDEO_LIMIT_MAX = new IntegerSetting("morphe_daily_video_limit_max", 5, parent(DAILY_VIDEO_LIMIT_ENABLED));
 
     // Watched video filter
     public static final BooleanSetting HIDE_WATCHED_VIDEOS = new BooleanSetting("morphe_hide_watched_videos", FALSE);
