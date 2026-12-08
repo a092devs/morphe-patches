@@ -342,4 +342,9 @@ Second \"item\" text"</string>
   <string name="morphe_settings_assistant_builtin_header">في إعدادات %1$s الخاصة</string>
   <string name="morphe_settings_assistant_builtin_help">انقر لفتح إعدادات %1$s، ثم اتبع المسار.</string>
   <string name="morphe_settings_assistant_builtin_open_cd">%1$s, فتح %2$s الإعدادات</string>
+    <string name="morphe_settings_ai_search_type_title">البحث بالذكاء الاصطناعي</string>
+    <string name="morphe_settings_ai_search_type_entry_none">بحث بدون ذكاء اصطناعي</string>
+    <string name="morphe_settings_ai_search_type_entry_gemini_nano">Gemini Nano</string>
+    <string name="morphe_settings_ai_search_type_entry_gemma_embeddings">Gemma Embeddings</string>
+    <string name="morphe_settings_ai_search_gemini_nano_unavailable">Gemini Nano غير مدعوم على هذا الجهاز</string>
 </resources>

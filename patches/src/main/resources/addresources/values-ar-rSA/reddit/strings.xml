@@ -739,4 +739,10 @@ Second \"item\" text"</string>
   <string name="morphe_reddit_builtin_account_title">إعدادات الحساب</string>
   <string name="morphe_reddit_builtin_account_path">الإعدادات &gt; إعدادات الحساب</string>
   <string name="morphe_reddit_builtin_account_does">البريد الإلكتروني، وكلمة المرور، والحسابات المتصلة، والموقع.</string>
+    <string name="morphe_glass_navigation_bar_preset_entry_harmony_os">HarmonyOS</string>
+    <string name="morphe_glass_navigation_bar_preset_entry_my_preset">إعدادي المسبق</string>
+    <string name="morphe_glass_navigation_bar_preset_save">حفظ كإعدادي المسبق</string>
+    <string name="morphe_glass_navigation_bar_preset_remove">إزالة إعدادي المسبق</string>
+    <string name="morphe_glass_navigation_bar_preset_saved">تم الحفظ كإعدادي المسبق</string>
+    <string name="morphe_glass_navigation_bar_preset_removed">تمت إزالة إعدادي المسبق</string>
 </resources>

@@ -340,4 +340,9 @@ MicroG के लिए बैटरी ऑप्टिमाइजेशन क
   <string name="morphe_settings_assistant_builtin_header">%1$s की अपनी सेटिंग्स में</string>
   <string name="morphe_settings_assistant_builtin_help">%1$s की सेटिंग्स खोलने के लिए टैप करें, फिर पथ का पालन करें।</string>
   <string name="morphe_settings_assistant_builtin_open_cd">%1$s, %2$s सेटिंग्स खोलें</string>
+    <string name="morphe_settings_ai_search_type_title">AI सर्च</string>
+    <string name="morphe_settings_ai_search_type_entry_none">बिना AI वाला सर्च</string>
+    <string name="morphe_settings_ai_search_type_entry_gemini_nano">Gemini Nano</string>
+    <string name="morphe_settings_ai_search_type_entry_gemma_embeddings">Gemma Embeddings</string>
+    <string name="morphe_settings_ai_search_gemini_nano_unavailable">इस डिवाइस पर Gemini Nano सपोर्टेड नहीं है</string>
 </resources>

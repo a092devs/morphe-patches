@@ -340,4 +340,9 @@ Second \"item\" text"</string>
   <string name="morphe_settings_assistant_builtin_header">在 %1$s 的自有设置中</string>
   <string name="morphe_settings_assistant_builtin_help">点击打开 %1$s 的设置，然后按照路径操作。</string>
   <string name="morphe_settings_assistant_builtin_open_cd">%1$s，打开 %2$s 设置</string>
+    <string name="morphe_settings_ai_search_type_title">AI 搜索</string>
+    <string name="morphe_settings_ai_search_type_entry_none">非 AI 搜索</string>
+    <string name="morphe_settings_ai_search_type_entry_gemini_nano">Gemini Nano</string>
+    <string name="morphe_settings_ai_search_type_entry_gemma_embeddings">Gemma Embeddings</string>
+    <string name="morphe_settings_ai_search_gemini_nano_unavailable">此设备不支持 Gemini Nano</string>
 </resources>

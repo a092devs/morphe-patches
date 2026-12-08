@@ -739,4 +739,10 @@ Second \"item\" text"</string>
   <string name="morphe_reddit_builtin_account_title">अकाउंट सेटिंग्स</string>
   <string name="morphe_reddit_builtin_account_path">सेटिंग्स &gt; अकाउंट सेटिंग्स</string>
   <string name="morphe_reddit_builtin_account_does">ईमेल, पासवर्ड, कनेक्ट किए गए अकाउंट और लोकेशन।</string>
+    <string name="morphe_glass_navigation_bar_preset_entry_harmony_os">HarmonyOS</string>
+    <string name="morphe_glass_navigation_bar_preset_entry_my_preset">मेरा प्रीसेट</string>
+    <string name="morphe_glass_navigation_bar_preset_save">मेरे प्रीसेट के रूप में सेव करें</string>
+    <string name="morphe_glass_navigation_bar_preset_remove">मेरा प्रीसेट हटाएं</string>
+    <string name="morphe_glass_navigation_bar_preset_saved">मेरे प्रीसेट के रूप में सेव हो गया</string>
+    <string name="morphe_glass_navigation_bar_preset_removed">मेरा प्रीसेट हटा दिया गया</string>
 </resources>

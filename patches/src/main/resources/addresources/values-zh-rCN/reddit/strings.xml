@@ -739,4 +739,10 @@ Second \"item\" text"</string>
   <string name="morphe_reddit_builtin_account_title">账户设置</string>
   <string name="morphe_reddit_builtin_account_path">设置 &gt; 账户设置</string>
   <string name="morphe_reddit_builtin_account_does">电子邮件、密码、关联账户和位置。</string>
+    <string name="morphe_glass_navigation_bar_preset_entry_harmony_os">HarmonyOS</string>
+    <string name="morphe_glass_navigation_bar_preset_entry_my_preset">我的预设</string>
+    <string name="morphe_glass_navigation_bar_preset_save">保存为我的预设</string>
+    <string name="morphe_glass_navigation_bar_preset_remove">移除我的预设</string>
+    <string name="morphe_glass_navigation_bar_preset_saved">已保存为我的预设</string>
+    <string name="morphe_glass_navigation_bar_preset_removed">已移除我的预设</string>
 </resources>
