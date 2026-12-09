@@ -284,9 +284,6 @@ Para mag-sign in, pindutin ang continue sa ibaba"</string>
   <string name="morphe_video_effects_custom_error_message">"Ipinapakita ang mga video nang walang effect hanggang sa maayos ang code. Ibigay ang error na ito sa AI na sumulat ng code:
 
 %s"</string>
-  <string name="morphe_video_effects_custom_cut_off_message">"Ang code ay nagtatapos sa loob ng isang function o comment, kaya malamang na naputol ito habang kinokopya o ipinapaste. Ang ipinasteng text ay maaaring maputol sa %d na mga character.
-
-Humingi sa AI ng mas maikling code, o i-paste ang code nang pira-piraso."</string>
   <string name="morphe_video_effects_custom_copy_error">Kopyahin ang error</string>
   <string name="morphe_video_effects_custom_save_anyway">I-save pa rin</string>
   <string name="morphe_video_effects_custom_delete_title">Burahin ang effect?</string>
@@ -548,4 +545,25 @@ Ang ID ng video na iyong pinapanood ay ipinapadala sa Return YouTube Dislike API
   <string name="morphe_videos">Mga Video</string>
   <string name="morphe_vote_downvote">Ibaba ang boto</string>
   <string name="morphe_vote_upvote">Itaas ang boto</string>
+  <!-- interaction.discordrpc.discordRpcPatch -->
+  <!-- 'Discord Rich Presence' is the name of a Discord feature. -->
+  <string name="morphe_discord_rpc_screen_title">Discord Rich Presence</string>
+  <string name="morphe_discord_rpc_enabled_title">I-enable ang Discord Rich Presence</string>
+  <string name="morphe_discord_rpc_account_title">Account ng Discord</string>
+  <string name="morphe_discord_rpc_account_login_failed">Hindi makapag-log in sa Discord: %s</string>
+  <string name="morphe_discord_rpc_account_no_browser">Hindi makapag-log in sa Discord, walang naka-install na web browser</string>
+  <string name="morphe_discord_rpc_account_summary_discord_app">Hindi kailangan, ipinapakita ng Discord app sa device na ito ang iyong aktibidad. I-tap para mag-log in pa rin</string>
+  <string name="morphe_discord_rpc_account_summary_logged_in">Naka-log in bilang %s</string>
+  <string name="morphe_discord_rpc_account_summary_logged_out">Hindi naka-log in. I-tap para mag-log in</string>
+  <string name="morphe_discord_rpc_account_log_out">Mag-log out</string>
+  <string name="morphe_discord_rpc_account_logged_out_toast">Naka-log out</string>
+  <string name="morphe_discord_rpc_activity_name_title">Pangalan ng aktibidad</string>
+  <string name="morphe_discord_rpc_button_label_title">Label ng button</string>
+  <string name="morphe_discord_rpc_details_template_title">Unang linya</string>
+  <string name="morphe_discord_rpc_display_category_title">Ipakita</string>
+  <string name="morphe_discord_rpc_hide_when_paused_title">Itago kapag naka-pause</string>
+  <string name="morphe_discord_rpc_show_buttons_title">Ipakita ang button</string>
+  <string name="morphe_discord_rpc_show_timestamps_title">Ipakita ang mga timestamp</string>
+  <string name="morphe_discord_rpc_state_template_title">Ikalawang linya</string>
+  <string name="morphe_discord_rpc_templates_category_title">Teksto</string>
 </resources>

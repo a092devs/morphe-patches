@@ -285,9 +285,6 @@ Para fazer login, pressione continuar abaixo"</string>
   <string name="morphe_video_effects_custom_error_message">"Os vídeos são exibidos sem o efeito até que o código seja corrigido. Forneça este erro à IA que escreveu o código:
 
 %s"</string>
-  <string name="morphe_video_effects_custom_cut_off_message">"O código termina dentro de uma função ou comentário, então provavelmente foi cortado ao ser copiado ou colado. O texto colado pode ser cortado em %d caracteres.
-
-Peça ao IA um código mais curto ou cole o código em partes."</string>
   <string name="morphe_video_effects_custom_copy_error">Erro ao copiar</string>
   <string name="morphe_video_effects_custom_save_anyway">Salvar de qualquer forma</string>
   <string name="morphe_video_effects_custom_delete_title">Excluir efeito?</string>
@@ -549,4 +546,25 @@ O ID do vídeo que assiste é enviado para a API do Return YouTube Dislike, e os
   <string name="morphe_videos">Vídeos</string>
   <string name="morphe_vote_downvote">Desaprovar</string>
   <string name="morphe_vote_upvote">Votar</string>
+  <!-- interaction.discordrpc.discordRpcPatch -->
+  <!-- 'Discord Rich Presence' is the name of a Discord feature. -->
+  <string name="morphe_discord_rpc_screen_title">Discord Rich Presence</string>
+  <string name="morphe_discord_rpc_enabled_title">Ativar Discord Rich Presence</string>
+  <string name="morphe_discord_rpc_account_title">Conta do Discord</string>
+  <string name="morphe_discord_rpc_account_login_failed">Não foi possível fazer login no Discord: %s</string>
+  <string name="morphe_discord_rpc_account_no_browser">Não foi possível fazer login no Discord, nenhum navegador web está instalado</string>
+  <string name="morphe_discord_rpc_account_summary_discord_app">Não é necessário, o app do Discord neste dispositivo mostra sua atividade. Toque para fazer login mesmo assim</string>
+  <string name="morphe_discord_rpc_account_summary_logged_in">Conectado como %s</string>
+  <string name="morphe_discord_rpc_account_summary_logged_out">Não conectado. Toque para fazer login</string>
+  <string name="morphe_discord_rpc_account_log_out">Terminar sessão</string>
+  <string name="morphe_discord_rpc_account_logged_out_toast">Sessão terminada</string>
+  <string name="morphe_discord_rpc_activity_name_title">Nome da atividade</string>
+  <string name="morphe_discord_rpc_button_label_title">Rótulo do botão</string>
+  <string name="morphe_discord_rpc_details_template_title">Primeira linha</string>
+  <string name="morphe_discord_rpc_display_category_title">Visualização</string>
+  <string name="morphe_discord_rpc_hide_when_paused_title">Ocultar quando pausado</string>
+  <string name="morphe_discord_rpc_show_buttons_title">Mostrar botão</string>
+  <string name="morphe_discord_rpc_show_timestamps_title">Mostrar carimbos de data/hora</string>
+  <string name="morphe_discord_rpc_state_template_title">Segunda linha</string>
+  <string name="morphe_discord_rpc_templates_category_title">Texto</string>
 </resources>

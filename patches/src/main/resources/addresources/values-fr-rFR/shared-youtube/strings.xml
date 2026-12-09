@@ -284,7 +284,7 @@ Pour vous connecter, appuyez sur continuer ci-dessous"</string>
   <string name="morphe_video_effects_custom_error_message">"Les vidéos sont affichées sans l'effet tant que le code n'est pas corrigé. Transmettez cette erreur à l'IA qui a écrit le code :
 
 %s"</string>
-  <string name="morphe_video_effects_custom_cut_off_message">"Le code se termine à l'intérieur d'une fonction ou d'un commentaire, il a donc probablement été coupé lors de la copie ou du collage. Le texte collé peut être coupé à %d caractères.
+  <string name="morphe_video_effects_custom_cut_off_message">"Le code se termine à l'intérieur d'une fonction ou d'un commentaire, il a donc probablement été coupé lors de la copie ou du collage. Le texte collé peut être coupé à %s caractères.
 
 Demandez un code plus court à l'IA ou collez le code en plusieurs parties."</string>
   <string name="morphe_video_effects_custom_copy_error">Copier l\'erreur</string>
@@ -548,4 +548,25 @@ L'identifiant de la vidéo que vous regardez est envoyé à l'API de Return YouT
   <string name="morphe_videos">Vidéos</string>
   <string name="morphe_vote_downvote">Voter contre</string>
   <string name="morphe_vote_upvote">Voter pour</string>
+  <!-- interaction.discordrpc.discordRpcPatch -->
+  <!-- 'Discord Rich Presence' is the name of a Discord feature. -->
+  <string name="morphe_discord_rpc_screen_title">Discord Rich Presence</string>
+  <string name="morphe_discord_rpc_enabled_title">Activer Discord Rich Presence</string>
+  <string name="morphe_discord_rpc_account_title">Compte Discord</string>
+  <string name="morphe_discord_rpc_account_login_failed">Impossible de se connecter à Discord : %s</string>
+  <string name="morphe_discord_rpc_account_no_browser">Impossible de se connecter à Discord, aucun navigateur web n\'est installé</string>
+  <string name="morphe_discord_rpc_account_summary_discord_app">Pas nécessaire, l\'application Discord sur cet appareil affiche votre activité. Appuyez pour vous connecter quand même</string>
+  <string name="morphe_discord_rpc_account_summary_logged_in">Connecté en tant que %s</string>
+  <string name="morphe_discord_rpc_account_summary_logged_out">Non connecté. Appuyez pour vous connecter</string>
+  <string name="morphe_discord_rpc_account_log_out">Se déconnecter</string>
+  <string name="morphe_discord_rpc_account_logged_out_toast">Déconnecté</string>
+  <string name="morphe_discord_rpc_activity_name_title">Nom de l\'activité</string>
+  <string name="morphe_discord_rpc_button_label_title">Libellé du bouton</string>
+  <string name="morphe_discord_rpc_details_template_title">Première ligne</string>
+  <string name="morphe_discord_rpc_display_category_title">Affichage</string>
+  <string name="morphe_discord_rpc_hide_when_paused_title">Masquer lorsque la lecture est en pause</string>
+  <string name="morphe_discord_rpc_show_buttons_title">Afficher le bouton</string>
+  <string name="morphe_discord_rpc_show_timestamps_title">Afficher les horodatages</string>
+  <string name="morphe_discord_rpc_state_template_title">Deuxième ligne</string>
+  <string name="morphe_discord_rpc_templates_category_title">Texte</string>
 </resources>

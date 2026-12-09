@@ -284,9 +284,6 @@ A bejelentkezéshez nyomja meg alul a folytatás gombot"</string>
   <string name="morphe_video_effects_custom_error_message">"A videók effekt nélkül jelennek meg, amíg a kód nem javul. Add át ezt a hibát annak az AI-nak, amely írta a kódot:
 
 %s"</string>
-  <string name="morphe_video_effects_custom_cut_off_message">"A kód egy függvényen vagy kommenten belül ér véget, így valószínűleg le lett vágva a másolás vagy a beillesztés során. A beillesztett szöveg %d karakternél le lehet vágódni.
-
-Kérj rövidebb kódot a MI-tól, vagy illeszd be a kódot részletben."</string>
   <string name="morphe_video_effects_custom_copy_error">Hiba másolása</string>
   <string name="morphe_video_effects_custom_save_anyway">Mégis mentés</string>
   <string name="morphe_video_effects_custom_delete_title">Törle lje az effektet?</string>
@@ -548,4 +545,25 @@ A megtekintett videó azonosítóját elküldjük a Return YouTube Dislike API-n
   <string name="morphe_videos">Videók</string>
   <string name="morphe_vote_downvote">Leszavazás</string>
   <string name="morphe_vote_upvote">Pozitív szavazás</string>
+  <!-- interaction.discordrpc.discordRpcPatch -->
+  <!-- 'Discord Rich Presence' is the name of a Discord feature. -->
+  <string name="morphe_discord_rpc_screen_title">Discord Rich Presence</string>
+  <string name="morphe_discord_rpc_enabled_title">Discord Rich Presence engedélyezése</string>
+  <string name="morphe_discord_rpc_account_title">Discord-fiók</string>
+  <string name="morphe_discord_rpc_account_login_failed">Sikertetlen bejelentkezés a Discordba: %s</string>
+  <string name="morphe_discord_rpc_account_no_browser">Nem sikerült bejelentkezni a Discordba, mert nincs telepített webböngésző</string>
+  <string name="morphe_discord_rpc_account_summary_discord_app">Nincs szükség rá, a készüléken lévő Discord alkalmazás mutatja az aktivitását. Koppintson a bejelentkezéshez</string>
+  <string name="morphe_discord_rpc_account_summary_logged_in">Bejelentkezve mint %s</string>
+  <string name="morphe_discord_rpc_account_summary_logged_out">Nincs bejelentkezve. Koppintson a bejelentkezéshez</string>
+  <string name="morphe_discord_rpc_account_log_out">Kijelentkezés</string>
+  <string name="morphe_discord_rpc_account_logged_out_toast">Kijelentkezve</string>
+  <string name="morphe_discord_rpc_activity_name_title">Tevékenység neve</string>
+  <string name="morphe_discord_rpc_button_label_title">Gomb felirata</string>
+  <string name="morphe_discord_rpc_details_template_title">Első sor</string>
+  <string name="morphe_discord_rpc_display_category_title">Megjelenítés</string>
+  <string name="morphe_discord_rpc_hide_when_paused_title">Elrejtés szüneteltetéskor</string>
+  <string name="morphe_discord_rpc_show_buttons_title">Gomb megjelenítése</string>
+  <string name="morphe_discord_rpc_show_timestamps_title">Időbélyegek megjelenítése</string>
+  <string name="morphe_discord_rpc_state_template_title">Második sor</string>
+  <string name="morphe_discord_rpc_templates_category_title">Szöveg</string>
 </resources>
