@@ -468,7 +468,7 @@ Second \"item\" text"</string>
   <string name="morphe_nsfw_blocked_title">محتوى NSFW معطل نهائيًا</string>
   <string name="morphe_nsfw_blocked_message">هذا المحتوى غير متاح لأن محتوى NSFW معطل نهائيًا.</string>
   <string name="morphe_remove_nsfw_dialog_title">إزالة مربع حوار تحذير NSFW</string>
-  <string name="morphe_remove_nsfw_dialog_summary">يقبل تلقائيًا تحذير المحتوى غير اللائق (NSFW) عند زيارة subreddit</string>
+  <string name="morphe_remove_nsfw_dialog_summary">يقبل تلقائيًا تحذير المحتوى غير اللائق (NSFW) عند زيارة subreddit أو ملف شخصي</string>
   <!-- layout.suspensionbanner.hideSuspensionBannerPatch -->
   <string name="morphe_hide_suspension_banner_title">إخفاء لافتة التعليق</string>
   <string name="morphe_hide_suspension_banner_summary">إخفاء اللافتة في الصفحة الرئيسية والبريد الوارد أثناء تعليق حسابك أو حظره. يظل التعليق نفسه سارياً</string>

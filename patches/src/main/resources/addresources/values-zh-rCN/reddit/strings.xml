@@ -468,7 +468,7 @@ Second \"item\" text"</string>
   <string name="morphe_nsfw_blocked_title">NSFW 内容已被永久禁用</string>
   <string name="morphe_nsfw_blocked_message">由于 NSFW 内容已被永久禁用，该内容不可用。</string>
   <string name="morphe_remove_nsfw_dialog_title">移除 NSFW 警告对话框</string>
-  <string name="morphe_remove_nsfw_dialog_summary">访问 subreddit 时自动接受 NSFW 内容警告</string>
+  <string name="morphe_remove_nsfw_dialog_summary">访问 subreddit 或个人资料时自动接受 NSFW 内容警告</string>
   <!-- layout.suspensionbanner.hideSuspensionBannerPatch -->
   <string name="morphe_hide_suspension_banner_title">隐藏停用横幅</string>
   <string name="morphe_hide_suspension_banner_summary">在您的帐户被停用或封禁时，隐藏首页和收件箱中的横幅。停用状态本身仍然有效</string>

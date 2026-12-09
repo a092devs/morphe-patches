@@ -468,7 +468,7 @@ Second \"item\" text"</string>
   <string name="morphe_nsfw_blocked_title">NSFW कंटेंट स्थायी रूप से अक्षम है</string>
   <string name="morphe_nsfw_blocked_message">यह कंटेंट उपलब्ध नहीं है क्योंकि NSFW कंटेंट स्थायी रूप से अक्षम है।</string>
   <string name="morphe_remove_nsfw_dialog_title">NSFW चेतावनी डायलॉग हटाएँ</string>
-  <string name="morphe_remove_nsfw_dialog_summary">किसी सबरेडिट पर जाने पर NSFW कंटेंट की चेतावनी अपने आप स्वीकार कर लेता है</string>
+  <string name="morphe_remove_nsfw_dialog_summary">किसी सबरेडिट या प्रोफ़ाइल पर जाने पर NSFW कंटेंट की चेतावनी अपने आप स्वीकार कर लेता है</string>
   <!-- layout.suspensionbanner.hideSuspensionBannerPatch -->
   <string name="morphe_hide_suspension_banner_title">निलंबन बैनर छुपाएं</string>
   <string name="morphe_hide_suspension_banner_summary">जब आपका खाता निलंबित या प्रतिबंधित हो, तो होम और इनबॉक्स पर बैनर को छुपाता है। निलंबन स्वयं अभी भी लागू रहता है</string>

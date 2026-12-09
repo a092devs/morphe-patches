@@ -527,7 +527,7 @@ This cannot be turned off in the app. Only clearing the app data undoes it."</st
     <string name="morphe_nsfw_blocked_title">NSFW content is permanently disabled</string>
     <string name="morphe_nsfw_blocked_message">This content is unavailable because NSFW content is permanently disabled.</string>
     <string name="morphe_remove_nsfw_dialog_title">Remove NSFW warning dialog</string>
-    <string name="morphe_remove_nsfw_dialog_summary">Automatically accepts the NSFW content warning when visiting a subreddit</string>
+    <string name="morphe_remove_nsfw_dialog_summary">Automatically accepts the NSFW content warning when visiting a subreddit or profile</string>
 
     <!-- layout.suspensionbanner.hideSuspensionBannerPatch -->
     <string name="morphe_hide_suspension_banner_title">Hide suspension banner</string>
