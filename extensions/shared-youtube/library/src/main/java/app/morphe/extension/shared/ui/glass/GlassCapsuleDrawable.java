@@ -9,6 +9,7 @@
 package app.morphe.extension.shared.ui.glass;
 
 import android.animation.ValueAnimator;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -21,6 +22,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
@@ -119,6 +121,15 @@ public final class GlassCapsuleDrawable extends Drawable {
         default View getTabCoordinateRoot() {
             return null;
         }
+
+        /**
+         * @param out Set to the text of the label of the tab, in the coordinates of the tab.
+         * @return If the tab shows a label. The selected tab indicator is then made wider if its round
+         *         corners would cut the label, such as a label longer than the labels of the other tabs.
+         */
+        default boolean getTabLabelBounds(View tab, RectF out) {
+            return false;
+        }
     }
 
     private static final int STYLE_UNKNOWN = -1;
@@ -175,6 +186,7 @@ public final class GlassCapsuleDrawable extends Drawable {
     private final Paint indicatorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final RectF capsule = new RectF();
+    private final RectF labelBounds = new RectF();
     private final Path capsulePath = new Path();
 
     /**
@@ -616,11 +628,18 @@ public final class GlassCapsuleDrawable extends Drawable {
 
         // The position of the tab inside the navigation bar or common container.
         View root = host.getTabCoordinateRoot();
-        final float tabLeft = GlassNavigationBarLayout.getLeftIn(tab, root != null ? root : view);
+        View coordinates = root != null ? root : view;
+        final float tabLeft = GlassNavigationBarLayout.getLeftIn(tab, coordinates);
         if (Float.isNaN(tabLeft)) return;
 
         final float indicatorTop = Math.max(capsule.top, host.getIndicatorTop(capsule));
         getIndicatorBounds(tabLeft, tab.getWidth(), capsule, indicatorTop, scratch);
+        // The corners follow the corners of the capsule, half the height with a round capsule.
+        final float radius = getIndicatorRadius(host.getCornerRadius(capsule), scratch.height());
+        if (host.getTabLabelBounds(tab, labelBounds)) {
+            labelBounds.offset(tabLeft, GlassNavigationBarLayout.getTopIn(tab, coordinates));
+            fitIndicatorToLabel(scratch, radius, labelBounds, INDICATOR_INSET, capsule.left, capsule.right);
+        }
         final float targetLeft = scratch.left;
         final float targetRight = scratch.right;
 
@@ -635,8 +654,6 @@ public final class GlassCapsuleDrawable extends Drawable {
 
         scratch.set(left, scratch.top, right, scratch.bottom);
         if (scratch.height() <= 0) return;
-        // The corners follow the corners of the capsule, half the height with a round capsule.
-        final float radius = getIndicatorRadius(host.getCornerRadius(capsule), scratch.height());
         canvas.drawRoundRect(scratch, radius, radius, indicatorPaint);
 
         lastIndicatorLeft = left;
@@ -665,10 +682,148 @@ public final class GlassCapsuleDrawable extends Drawable {
     }
 
     /**
+     * Makes a selected button indicator wider if its round corners would cut the label of the button,
+     * such as a label longer than the usual labels, which the width of the buttons comes from.
+     *
+     * @param indicator    The indicator, made wider if needed.
+     * @param radius       The corner radius of the indicator.
+     * @param label        The text of the label, in the coordinates of the indicator.
+     * @param inset        The least room between the label and the edges of the indicator,
+     *                     also between the indicator and the ends of the capsule.
+     * @param capsuleLeft  The left end of the capsule.
+     * @param capsuleRight The right end of the capsule.
+     */
+    public static void fitIndicatorToLabel(RectF indicator, float radius, RectF label, float inset,
+                                           float capsuleLeft, float capsuleRight) {
+        // How far the top or the bottom of the label reaches into the round corners.
+        final float depth = Math.min(radius, Math.max(indicator.top + radius - label.top,
+                label.bottom - (indicator.bottom - radius)));
+        final float cornerRoom = depth > 0 ? radius - (float) Math.sqrt(radius * radius - depth * depth) : 0;
+        indicator.left = Math.max(capsuleLeft + inset, Math.min(indicator.left, label.left - inset - cornerRoom));
+        indicator.right = Math.min(capsuleRight - inset, Math.max(indicator.right, label.right + inset + cornerRoom));
+    }
+
+    /**
      * @return The corner radius of the selected button indicator inside a capsule with this corner radius.
      */
     public static float getIndicatorRadius(float capsuleRadius, float indicatorHeight) {
         return Math.max(0, Math.min(indicatorHeight / 2, capsuleRadius - INDICATOR_INSET));
+    }
+
+    /**
+     * @return If the capsule is drawn dark, with the dark theme or over a dark player.
+     */
+    public boolean isDark() {
+        return style == STYLE_DARK || style == STYLE_DARK_PLAYER;
+    }
+
+    /**
+     * The selected button indicator a button has in this capsule, see {@link ButtonRipple}.
+     *
+     * @param out Set to the indicator, in the coordinates of the button.
+     * @return The corner radius of the indicator, or NaN if the capsule or the button is not laid out.
+     */
+    public float getButtonIndicator(View button, RectF out) {
+        View root = host.getTabCoordinateRoot();
+        View coordinates = root != null ? root : view;
+        final float buttonLeft = GlassNavigationBarLayout.getLeftIn(button, coordinates);
+        if (capsule.isEmpty() || Float.isNaN(buttonLeft)) return Float.NaN;
+
+        getIndicatorBounds(buttonLeft, button.getWidth(), capsule,
+                Math.max(capsule.top, host.getIndicatorTop(capsule)), out);
+        final float radius = getIndicatorRadius(host.getCornerRadius(capsule), out.height());
+        out.offset(-buttonLeft, -GlassNavigationBarLayout.getTopIn(button, coordinates));
+        return radius;
+    }
+
+    /**
+     * Where the touch feedback of a button is drawn.
+     */
+    public interface ButtonIndicator {
+        /**
+         * @param out Set to the selected button indicator of the button, in the coordinates of the button.
+         * @return The corner radius of the indicator, or NaN if the button has none yet.
+         */
+        float getButtonIndicator(View button, RectF out);
+    }
+
+    /**
+     * Touch feedback of a navigation button, drawn inside its selected button indicator. The apps give
+     * the buttons an unbounded ripple, which is drawn on the bar, the parent with a background, past the capsule.
+     */
+    public static final class ButtonRipple extends RippleDrawable {
+        private static final int COLOR_DARK = 0x33FFFFFF;
+        private static final int COLOR_LIGHT = 0x1F000000;
+
+        public final boolean dark;
+        private final IndicatorMask mask;
+        /**
+         * The indicator when the ripple was made. The mask of a ripple is only drawn again when its size changes.
+         */
+        private final RectF indicator = new RectF();
+        private final float radius;
+        private final RectF scratch = new RectF();
+
+        public ButtonRipple(View button, ButtonIndicator source, boolean dark) {
+            this(button, source, dark, new IndicatorMask(button, source));
+        }
+
+        private ButtonRipple(View button, ButtonIndicator source, boolean dark, IndicatorMask mask) {
+            super(ColorStateList.valueOf(dark ? COLOR_DARK : COLOR_LIGHT), null, mask);
+            this.dark = dark;
+            this.mask = mask;
+            radius = source.getButtonIndicator(button, indicator);
+        }
+
+        /**
+         * @return If the ripple has the colors given and the indicator the button has now.
+         */
+        public boolean matches(boolean dark) {
+            if (dark != this.dark) return false;
+            final float newRadius = mask.source.getButtonIndicator(mask.button, scratch);
+            return Float.compare(newRadius, radius) == 0 && (Float.isNaN(radius) || scratch.equals(indicator));
+        }
+    }
+
+    /**
+     * The selected button indicator of a button, where its touch feedback is drawn.
+     */
+    private static final class IndicatorMask extends Drawable {
+        private final View button;
+        private final ButtonIndicator source;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF indicator = new RectF();
+
+        IndicatorMask(View button, ButtonIndicator source) {
+            this.button = button;
+            this.source = source;
+            paint.setColor(Color.WHITE);
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            Rect bounds = getBounds();
+            final float radius = source.getButtonIndicator(button, indicator);
+            if (Float.isNaN(radius)) {
+                canvas.drawRect(bounds, paint);
+                return;
+            }
+            indicator.offset(bounds.left, bounds.top);
+            canvas.drawRoundRect(indicator, radius, radius, paint);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+        }
+
+        @Override
+        public void setColorFilter(@Nullable ColorFilter colorFilter) {
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 
     @Override
