@@ -1080,6 +1080,21 @@ public final class GlassNavigationBarPatch {
                 : modifier;
     }
 
+    private static boolean isInstanceOfClassName(Object obj, String className) {
+        if (obj == null) {
+            return false;
+        }
+        try {
+            ClassLoader loader = obj.getClass().getClassLoader();
+            if (loader == null) {
+                return false;
+            }
+            return Class.forName(className, false, loader).isInstance(obj);
+        } catch (ClassNotFoundException ignored) {
+            return false;
+        }
+    }
+
     /**
      * Injection point.
      */
@@ -1089,9 +1104,9 @@ public final class GlassNavigationBarPatch {
         }
 
         try {
-            if (screen instanceof BottomNavScreen) {
+            if (isInstanceOfClassName(screen, "com.reddit.launch.bottomnav.BottomNavScreen")) {
                 GlassNavigationBarSearchButton.onBottomNavAttached(view);
-            } else if (screen instanceof ComposeBottomSheetScreen) {
+            } else if (isInstanceOfClassName(screen, "com.reddit.screen.ComposeBottomSheetScreen")) {
                 GlassNavigationBarSearchButton.onBottomSheetAttached(screen);
             } else {
                 GlassNavigationBarSearchButton.onScreenAttached(screen);
@@ -1110,9 +1125,9 @@ public final class GlassNavigationBarPatch {
         }
 
         try {
-            if (screen instanceof BottomNavScreen) {
+            if (isInstanceOfClassName(screen, "com.reddit.launch.bottomnav.BottomNavScreen")) {
                 GlassNavigationBarSearchButton.onBottomNavDetached(view);
-            } else if (screen instanceof ComposeBottomSheetScreen) {
+            } else if (isInstanceOfClassName(screen, "com.reddit.screen.ComposeBottomSheetScreen")) {
                 GlassNavigationBarSearchButton.onBottomSheetDetached(screen);
             } else {
                 GlassNavigationBarSearchButton.onScreenDetached(screen);
