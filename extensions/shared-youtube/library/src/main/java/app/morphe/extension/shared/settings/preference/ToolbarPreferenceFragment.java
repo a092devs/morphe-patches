@@ -13,6 +13,7 @@ package app.morphe.extension.shared.settings.preference;
 import static app.morphe.extension.shared.StringRef.str;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Insets;
@@ -35,6 +36,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.patches.BaseAppRefreshRatePatch;
 import app.morphe.extension.shared.patches.CustomFontPatch;
 import app.morphe.extension.shared.settings.BaseActivityHook;
+import app.morphe.extension.shared.settings.search.BaseSearchViewController;
 import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.LanguageDirection;
@@ -149,8 +151,9 @@ public class ToolbarPreferenceFragment extends AbstractPreferenceFragment {
                             // Allow package-specific post-toolbar setup.
                             onPostToolbarSetup(toolbar, preferenceScreenDialog);
 
+                            android.view.View wrappedToolbar = BaseSearchViewController.wrapToolbarWithSearchBar(toolbar);
                             if (rootView instanceof android.widget.LinearLayout) {
-                                rootView.addView(toolbar, 0);
+                                rootView.addView(wrappedToolbar, 0);
                             } else {
                                 // On One UI 7 / Android 15, PreferenceScreen dialog rootView may not be a LinearLayout.
                                 // Wrap existing children inside a vertical LinearLayout so toolbar + content stack cleanly.
@@ -161,13 +164,20 @@ public class ToolbarPreferenceFragment extends AbstractPreferenceFragment {
                                     rootView.removeView(contentView);
                                     android.widget.LinearLayout wrapper = new android.widget.LinearLayout(childScreen.getContext());
                                     wrapper.setOrientation(android.widget.LinearLayout.VERTICAL);
-                                    wrapper.addView(toolbar);
+                                    wrapper.addView(wrappedToolbar);
                                     wrapper.addView(contentView, new android.widget.LinearLayout.LayoutParams(
                                             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
                                     rootView.addView(wrapper, idx, contentLp);
                                 } else {
-                                    rootView.addView(toolbar, 0);
+                                    rootView.addView(wrappedToolbar, 0);
                                 }
+                            }
+                            Activity activity = getActivity();
+                            BaseSearchViewController searchController = activity == null
+                                    ? null
+                                    : createSubPageSearchController(activity, toolbar, (PreferenceScreen) childScreen);
+                            if (searchController != null) {
+                                searchController.initializeSearchData();
                             }
                             return false;
                         }
@@ -265,4 +275,13 @@ public class ToolbarPreferenceFragment extends AbstractPreferenceFragment {
      * Allows subclasses to perform actions after toolbar setup.
      */
     protected void onPostToolbarSetup(Toolbar toolbar, Dialog preferenceScreenDialog) {}
+
+    /**
+     * @return The search controller of a sub-page, or null if the settings have no search.
+     */
+    @Nullable
+    protected BaseSearchViewController createSubPageSearchController(
+            Activity activity, Toolbar toolbar, PreferenceScreen subPage) {
+        return null;
+    }
 }
