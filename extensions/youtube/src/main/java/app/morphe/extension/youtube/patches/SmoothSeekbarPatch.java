@@ -245,9 +245,13 @@ public final class SmoothSeekbarPatch {
                 return buffered;
             }
 
+            ProgressBar bar = asProgressBar(seekbar);
+            if (bar == null) {
+                return buffered;
+            }
             SeekbarProgress progress = getProgress(seekbar);
             Rect copy = new Rect(buffered);
-            final int barWidth = ((ProgressBar) seekbar).patch_getProgressBarBounds().width();
+            final int barWidth = bar.patch_getProgressBarBounds().width();
             // Only a buffered part that grows on the same seekbar has a transition. It shrinks at once,
             // such as after a seek back or when another video starts, as does a live stream seekbar.
             if (progress.bufferedRect != null && buffered.right > progress.drawnBufferedRight
@@ -407,8 +411,9 @@ public final class SmoothSeekbarPatch {
         try {
             if (isEnabled()) {
                 SeekbarProgress progress = seekbars.get(seekbar);
-                if (progress != null && progress.thumbAtPlayedTime && thumbX == progress.playedThumbX
-                        && !((ProgressBar) seekbar).patch_isThumbDragged()) {
+                ProgressBar bar = asProgressBar(seekbar);
+                if (progress != null && bar != null && progress.thumbAtPlayedTime && thumbX == progress.playedThumbX
+                        && !bar.patch_isThumbDragged()) {
                     return thumbX + progress.drawnRight - progress.playedRight;
                 }
             }
