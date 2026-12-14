@@ -1873,7 +1873,7 @@ public class CrossfadePatch {
         Runnable continueToCastDialog = () ->
                 mainHandler.post(() -> continueToCastDialog(castButton, fromSpeakerSheet));
 
-        CustomDialog dialog = new CustomDialog.Builder(activity)
+        new CustomDialog.Builder(activity)
                 .setTitle(str("morphe_music_crossfade_cast_disclaimer_dialog_title"))
                 .setMessage(str("morphe_music_crossfade_cast_disclaimer_message"))
                 .setOkButton(continueToCastDialog)
@@ -1881,9 +1881,7 @@ public class CrossfadePatch {
                     Settings.CROSSFADE_CAST_DISCLAIMER.save(false);
                     continueToCastDialog.run();
                 })
-                .build();
-
-        Utils.showDialog(activity, dialog.getDialog(), true, null);
+                .show();
     }
 
     // endregion
