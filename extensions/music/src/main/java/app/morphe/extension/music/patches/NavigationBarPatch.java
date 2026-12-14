@@ -177,16 +177,34 @@ public class NavigationBarPatch {
         }
     }
 
+    @Nullable
+    private static byte[] toByteArrayOrNull(@Nullable Object obj) {
+        if (obj instanceof MessageLite message) {
+            return message.toByteArray();
+        }
+        if (obj != null) {
+            try {
+                Object raw = obj.getClass().getMethod("toByteArray").invoke(obj);
+                if (raw instanceof byte[] bytes) {
+                    return bytes;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
+    }
+
     /**
      * @param button PivotBarItemRenderer proto of a navigation button.
      * @return The pivot identifier and the title of the button.
      */
     @Nullable
     private static NavigationButtonInfo getNavigationButtonInfo(Object button) {
-        if (!(button instanceof MessageLite message)) return null;
+        byte[] bytes = toByteArrayOrNull(button);
+        if (bytes == null) return null;
 
         try {
-            PivotBarItemRendererBytes renderer = PivotBarItemRendererBytes.parseFrom(message.toByteArray());
+            PivotBarItemRendererBytes renderer = PivotBarItemRendererBytes.parseFrom(bytes);
             if (renderer.getPivotIdentifier().isEmpty()) return null;
 
             StringBuilder label = new StringBuilder();
@@ -421,11 +439,12 @@ public class NavigationBarPatch {
     public static void hideTopBarButton(View view, Object renderer) {
         final boolean hideAskMusic = Settings.HIDE_ASK_MUSIC_BUTTON.get();
         final boolean hideSamples = Settings.HIDE_SAMPLES_BUTTON.get();
-        if ((!hideAskMusic && !hideSamples) || !(renderer instanceof MessageLite message)) {
+        byte[] bytes = (hideAskMusic || hideSamples) ? toByteArrayOrNull(renderer) : null;
+        if (bytes == null) {
             return;
         }
         try {
-            YTIconType icon = ButtonRenderer.parseFrom(message.toByteArray()).getIcon().getYtIconType();
+            YTIconType icon = ButtonRenderer.parseFrom(bytes).getIcon().getYtIconType();
             final boolean hide = (hideAskMusic && icon == YTIconType.SPARK)
                     || (hideSamples && icon == YTIconType.TAB_SAMPLES);
             if (hide && view.getParent() instanceof ViewGroup viewGroup) {
