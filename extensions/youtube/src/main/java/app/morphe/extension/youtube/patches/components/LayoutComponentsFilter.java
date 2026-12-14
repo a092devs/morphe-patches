@@ -1,6 +1,7 @@
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
+ * https://github.com/MorpheApp/morphe-patches/pull/6375
  *
  * Original hard forked code:
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
@@ -40,6 +41,7 @@ import app.morphe.extension.shared.ResourceType;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.StringTrieSearch;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.patches.ElementHostsPatch;
 import app.morphe.extension.shared.patches.components.BufferAsciiStrings;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroupList;
@@ -703,7 +705,8 @@ public final class LayoutComponentsFilter extends Filter {
 
         communityPostsNewBuffer = new ByteArrayFilterGroup(
                 null,
-                "FEpost_home"
+                "FEpost_home",
+                "post_poll_attachment"
         );
 
         // Shelf of the latest posts of a channel in the search results, such as "Latest posts from ...".
@@ -1241,6 +1244,15 @@ public final class LayoutComponentsFilter extends Filter {
         }
 
         if (matchedGroup == communityPostsNew) {
+            if (ElementHostsPatch.isRenderNextContext(contextInterface)) {
+                // RenderNext only has the root, whose buffer is the whole element. The element is then
+                // drawn with Litho, and hidden there if a community post setting applies to where it is shown.
+                return !isCommunityPostPage()
+                        && (Settings.HIDE_COMMUNITY_POSTS_HOME.get()
+                            || Settings.HIDE_COMMUNITY_POSTS_SUBSCRIPTIONS.get()
+                            || Settings.HIDE_COMMUNITY_POSTS_CHANNEL.get())
+                        && communityPostsNewBuffer.check(buffer).isFiltered();
+            }
             // Only the root lockup holds the post endpoint, and the identifier is shared with
             // other feed items, such as videos.
             return isLockupRoot(path)
@@ -1249,6 +1261,13 @@ public final class LayoutComponentsFilter extends Filter {
         }
 
         if (matchedGroup == communityPostsShelf) {
+            if (ElementHostsPatch.isRenderNextContext(contextInterface)) {
+                // RenderNext only has the root, whose buffer is the whole shelf. The element is then
+                // drawn with Litho, and hidden there.
+                return Settings.HIDE_COMMUNITY_POSTS_HOME.get()
+                        && NavigationBar.isSearchBarActive()
+                        && communityPostsShelfBuffer.check(buffer).isFiltered();
+            }
             // Search results are a vertical list like the Home feed, so the shelf follows the same setting as their single posts.
             // The posts of the shelf are in a horizontal list, which is not a context where posts
             // are hidden, and hiding them would leave the header of the shelf.
@@ -1290,6 +1309,11 @@ public final class LayoutComponentsFilter extends Filter {
         }
 
         if (matchedGroup == libraryItem) {
+            if (ElementHostsPatch.isRenderNextContext(contextInterface)) {
+                // RenderNext only has the root, whose buffer is the whole element. The element is then
+                // drawn with Litho, and hidden there only in the Library tab.
+                return libraryItemGroupList.check(buffer).isFiltered();
+            }
             // Only check the whole lockup, for the same reason as the live streams.
             return isLockupRoot(path)
                     && NavigationButton.getSelectedNavigationButton(contextInterface) == NavigationButton.LIBRARY
@@ -1316,17 +1340,32 @@ public final class LayoutComponentsFilter extends Filter {
         }
 
         if (matchedGroup == liveStream) {
+            if (ElementHostsPatch.isRenderNextContext(contextInterface)) {
+                // RenderNext only has the root, whose buffer is the whole element. The element is then
+                // drawn with Litho, and hidden there.
+                return liveStreamBuffer.check(buffer).isFiltered();
+            }
             // Only check the whole lockup. The buffers of its nested components include
             // a shared list of icon names that also has the 'LIVE' badge icon.
             return isLockupRoot(path) && liveStreamBuffer.check(buffer).isFiltered();
         }
 
         if (matchedGroup == membersOnlyShelfHeader) {
+            if (ElementHostsPatch.isRenderNextContext(contextInterface)) {
+                // RenderNext only has the root, whose buffer is the whole element. The element is then
+                // drawn with Litho, and hidden there.
+                return membersOnlyShelfHeaderBuffer.check(buffer).isFiltered();
+            }
             // The title of the shelf is localized, so the shelf is found by the playlist it links to.
             return isLockupRoot(path) && membersOnlyShelfHeaderBuffer.check(buffer).isFiltered();
         }
 
         if (matchedGroup == membersOnlyVideo) {
+            if (ElementHostsPatch.isRenderNextContext(contextInterface)) {
+                // RenderNext only has the root, whose buffer is the whole element. The element is then
+                // drawn with Litho, and its first container is hidden below.
+                return hasMembersOnlyBadge(buffer);
+            }
             // The text of the badge is localized, so the video is found by the icon of the badge.
             // Only newer app versions have the icon in the root of the video, but all have it
             // in the first container below the root, which holds the whole video.
@@ -2502,6 +2541,40 @@ public final class LayoutComponentsFilter extends Filter {
         }
 
         return original;
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * Called when a RenderNext text is created. Removes the view count and the upload time from the texts
+     * below the titles of the RenderNext cards, such as "Channel   1.2M   3d ago",
+     * which are not created by {@link #modifyFeedSubtitleSpan(SpannableString, float)}.
+     */
+    public static CharSequence onLithoTextLoaded(ContextInterface contextInterface, CharSequence text) {
+        try {
+            final boolean hideViewCount = Settings.HIDE_VIEW_COUNT.get();
+            final boolean hideUploadTime = Settings.HIDE_UPLOAD_TIME.get();
+            if ((!hideViewCount && !hideUploadTime) || text == null
+                    || !ElementHostsPatch.isRenderNextContext(contextInterface)) {
+                return text;
+            }
+
+            int[] sections = FeedViewCountPatch.findSubtitleSections(text);
+            if (sections == null) {
+                return text;
+            }
+
+            // Before the view count is hidden, so the Feed view count patch can still find it.
+            SpannableString original = FeedViewCountPatch.onFeedSubtitleCreated(new SpannableString(text));
+            SpannableString replacement = new SpannableString(
+                    removeSubtitleSections(original, sections, hideViewCount, hideUploadTime));
+            Logger.printDebug(() -> "Replacing RenderNext subtitle: " + original + " with: " + replacement);
+            return replacement;
+        } catch (Exception ex) {
+            Logger.printException(() -> "onLithoTextLoaded failure", ex);
+        }
+
+        return text;
     }
 
     /**
