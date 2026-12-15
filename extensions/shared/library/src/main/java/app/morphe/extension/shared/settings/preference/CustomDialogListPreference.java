@@ -269,9 +269,12 @@ public class CustomDialogListPreference extends ListPreference implements Settin
             holder.checkIcon.setVisibility(isSelected ? View.VISIBLE : View.GONE);
             holder.placeholder.setVisibility(isSelected || !checkColumn ? View.GONE : View.VISIBLE);
 
+            final View rowView = view;
             View.OnClickListener clickListener = v -> {
                 if (onItemClickListener != null) {
                     onItemClickListener.accept(position);
+                } else if (parent instanceof ListView lv) {
+                    lv.performItemClick(rowView, position, getItemId(position));
                 }
             };
 
@@ -501,12 +504,6 @@ public class CustomDialogListPreference extends ListPreference implements Settin
             customDialog.addContent(searchBar, searchBarParams);
         }
         customDialog.addContent(listView, listViewParams);
-
-        // Handle item click to select value and dismiss dialog.
-        adapter.setOnItemClickListener(position -> {
-            onSelected.accept(position);
-            dialog.dismiss();
-        });
 
         listView.setOnItemClickListener((parent, view, position, id) -> {
             onSelected.accept(shownIndexes.get(position));
