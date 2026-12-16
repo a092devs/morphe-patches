@@ -8,7 +8,6 @@
 package app.morphe.extension.shared.patches;
 
 import android.graphics.Canvas;
-import android.graphics.Outline;
 import android.graphics.Rect;
 import android.graphics.RenderNode;
 import android.graphics.drawable.Drawable;
@@ -132,6 +131,11 @@ public final class ElementHostsPatch {
          */
         @Nullable
         Object patch_getOwner();
+
+        /**
+         * @return If the paint unit has no color, border or drawable, such as the space around a badge.
+         */
+        boolean patch_drawsNothing();
     }
 
     /**
@@ -619,7 +623,8 @@ public final class ElementHostsPatch {
             return bounds;
         }
         for (Object unit : getDrawnUnits(view)) {
-            if (unit instanceof TextPaintUnitInterface || unit instanceof ImagePaintUnitInterface) {
+            if (unit instanceof TextPaintUnitInterface || unit instanceof ImagePaintUnitInterface
+                    || isEmptyBackground(unit)) {
                 continue;
             }
             Rect unitBounds = getBounds(view, unit);
@@ -629,6 +634,14 @@ public final class ElementHostsPatch {
             }
         }
         return bounds;
+    }
+
+    /**
+     * @return If the paint unit is a RenderNext background that draws nothing, such as the space around a badge,
+     *         which is not part of what is shown.
+     */
+    public static boolean isEmptyBackground(Object unit) {
+        return unit instanceof BackgroundPaintUnitInterface background && background.patch_drawsNothing();
     }
 
     /**
@@ -701,14 +714,15 @@ public final class ElementHostsPatch {
     public static boolean replaceText(View view, Object unit, Layout layout, CharSequence newText,
                                       boolean allowEllipsized) {
         // A placeholder is replaced in the bounds of the text it's drawn in place of.
-        Layout laidOutLayout = placeholderLayouts.getOrDefault(layout, layout);
+        Layout placeholderLayout = placeholderLayouts.get(layout);
+        Layout laidOutLayout = placeholderLayout != null ? placeholderLayout : layout;
         Layout newLayout = buildLayout(newText, laidOutLayout);
         if ((!allowEllipsized && isEllipsized(newLayout) && !isEllipsized(laidOutLayout))
                 || getTextLayout(unit) != layout) {
             return false;
         }
         setTextLayout(unit, newLayout);
-        view.invalidate();
+        invalidateDrawnUnit(view, unit);
         return true;
     }
 
@@ -745,8 +759,23 @@ public final class ElementHostsPatch {
             return false;
         }
         setTextLayout(unit, laidOutLayout);
-        view.invalidate();
+        invalidateDrawnUnit(view, unit);
         return true;
+    }
+
+    /**
+     * Draws a RenderNext view again after a paint unit it draws changed. The layers that draw the paint unit
+     * keep what they have drawn until their display list is discarded, such as the cells of the Shorts shelves.
+     */
+    private static void invalidateDrawnUnit(View view, Object unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && view instanceof PaintUnitsInterface paintUnits) {
+            forEachLayer(paintUnits, (layer, renderNode) -> {
+                if (layer instanceof PaintUnitsInterface layerUnits && isDrawnBy(layerUnits, unit)) {
+                    renderNode.discardDisplayList();
+                }
+            });
+        }
+        view.invalidate();
     }
 
     /**
@@ -824,41 +853,34 @@ public final class ElementHostsPatch {
     }
 
     /**
-     * @return The bounds of the biggest background that a RenderNext view draws itself, relative to the view,
-     *         such as of a card without its margins. The whole view if it draws no background.
+     * @return If a layer of a RenderNext view clips to its outline and covers the bounds,
+     *         such as the rounded corners of a thumbnail or a card.
      */
-    public static Rect getBackgroundBounds(View view) {
-        Rect biggest = new Rect();
-        for (Object unit : getDrawnUnits(view)) {
-            if (unit instanceof BackgroundPaintUnitInterface) {
-                Rect bounds = getBounds(view, unit);
-                if (bounds.width() * bounds.height() > biggest.width() * biggest.height()) {
-                    biggest = bounds;
-                }
-            }
+    public static boolean hasClippedLayer(View view, Rect bounds, int tolerance) {
+        boolean[] found = {false};
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && view instanceof PaintUnitsInterface paintUnits) {
+            forEachLayer(paintUnits, (layer, renderNode) -> found[0] |= renderNode.getClipToOutline()
+                    && coversBounds(getBounds(view, layer), bounds, tolerance));
         }
-        return biggest.isEmpty() ? new Rect(0, 0, view.getWidth(), view.getHeight()) : biggest;
+        return found[0];
     }
 
     /**
-     * Sets the outline of the layers of a RenderNext view that have the bounds, such as the rounded corners
-     * of a card. RenderNext sets its own outline again when it lays out the layers.
+     * @return If the outer bounds have the same left, top and right edges as the bounds, within the tolerance,
+     *         and end at their bottom or below it, such as a card with a thumbnail at its top.
      */
-    public static void setLayerOutline(View view, Rect bounds, Outline outline) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && view instanceof PaintUnitsInterface paintUnits) {
-            forEachLayer(paintUnits, (layer, renderNode) -> {
-                if (!renderNode.getClipToOutline()) {
-                    return;
-                }
-                // The bounds can differ by a rounded pixel.
-                Rect layerBounds = getBounds(view, layer);
-                if (Math.abs(layerBounds.left - bounds.left) <= 1 && Math.abs(layerBounds.top - bounds.top) <= 1
-                        && Math.abs(layerBounds.right - bounds.right) <= 1
-                        && Math.abs(layerBounds.bottom - bounds.bottom) <= 1) {
-                    renderNode.setOutline(outline);
-                }
-            });
-        }
+    public static boolean coversBounds(Rect outer, Rect bounds, int tolerance) {
+        return Math.abs(outer.left - bounds.left) <= tolerance
+                && Math.abs(outer.top - bounds.top) <= tolerance
+                && Math.abs(outer.right - bounds.right) <= tolerance
+                && outer.bottom >= bounds.bottom - tolerance;
+    }
+
+    /**
+     * @return If the paint unit has its own bounds in this app version, see {@link #getBounds(View, Object)}.
+     */
+    public static boolean hasBounds(@Nullable Object unit) {
+        return unit instanceof PaintUnitInterface paintUnit && paintUnit.patch_getBounds() != null;
     }
 
     /**

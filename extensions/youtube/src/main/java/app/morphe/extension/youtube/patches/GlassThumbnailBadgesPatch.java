@@ -57,6 +57,7 @@ import java.util.function.Consumer;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.patches.ElementHostsPatch;
 import app.morphe.extension.shared.patches.glassmenus.BlurRegion;
+import app.morphe.extension.shared.ui.TranslucentDrawable;
 import app.morphe.extension.youtube.patches.utils.FeedVideoCardsPatch;
 import app.morphe.extension.youtube.settings.Settings;
 
@@ -872,7 +873,7 @@ public final class GlassThumbnailBadgesPatch {
         List<Object> units = new ArrayList<>();
         for (Object unit : ElementHostsPatch.getDrawnUnits(host)) {
             Rect bounds = ElementHostsPatch.getBounds(host, unit);
-            if (!bounds.isEmpty() && Rect.intersects(bounds, search)
+            if (!bounds.isEmpty() && !ElementHostsPatch.isEmptyBackground(unit) && Rect.intersects(bounds, search)
                     && bounds.width() <= maxWidth && bounds.height() <= maxHeight) {
                 units.add(unit);
                 badge.union(bounds);
@@ -1115,7 +1116,7 @@ public final class GlassThumbnailBadgesPatch {
      * Draws the duration badge of the app as glass, on the overlay of the root host of the card,
      * or of the thumbnail of a compact video.
      */
-    private static final class DurationGlass extends Drawable {
+    private static final class DurationGlass extends TranslucentDrawable {
         private final Glass glass = new Glass();
         private final Paint contentPaint = new Paint();
         private final float[] radii = new float[8];
@@ -1363,20 +1364,6 @@ public final class GlassThumbnailBadgesPatch {
                 }
             }
             canvas.restoreToCount(saveCount);
-        }
-
-        @Override
-        public void setAlpha(int alpha) {
-        }
-
-        @Override
-        public void setColorFilter(@Nullable ColorFilter colorFilter) {
-        }
-
-        @Deprecated
-        @Override
-        public int getOpacity() {
-            return PixelFormat.TRANSLUCENT;
         }
     }
 

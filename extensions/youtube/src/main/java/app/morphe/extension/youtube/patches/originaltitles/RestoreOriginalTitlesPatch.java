@@ -15,7 +15,6 @@ import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
 import android.text.Editable;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -67,6 +66,8 @@ import app.morphe.extension.shared.patches.ElementHostsPatch;
 import app.morphe.extension.shared.patches.LithoRelayoutPatch;
 import app.morphe.extension.shared.patches.components.ContextInterface;
 import app.morphe.extension.shared.requests.NetworkReconnect;
+import app.morphe.extension.shared.utils.ActivityLifecycleAdapter;
+import app.morphe.extension.youtube.patches.CopyTextPatch;
 import app.morphe.extension.youtube.patches.VideoInformation;
 import app.morphe.extension.youtube.patches.dearrow.DeArrowBrandingRequest;
 import app.morphe.extension.youtube.patches.dearrow.DeArrowPatch;
@@ -435,7 +436,6 @@ public final class RestoreOriginalTitlesPatch {
 
     private static final Pattern CHANNEL_ID_PATTERN = Pattern.compile("^UC[A-Za-z0-9_-]{22}$");
 
-
     private static final Pattern LETTER_PATTERN = Pattern.compile("\\p{L}");
 
     /**
@@ -631,20 +631,12 @@ public final class RestoreOriginalTitlesPatch {
      * are checked once the window is shown again.
      */
     private static final Application.ActivityLifecycleCallbacks HIDDEN_RETRIES_LIFECYCLE_CALLBACKS
-            = new Application.ActivityLifecycleCallbacks() {
-
+            = new ActivityLifecycleAdapter() {
         public void onActivityResumed(@NonNull Activity activity) {
             if (!hiddenRetries.isEmpty()) {
                 onLithoViewMeasured();
             }
         }
-
-        public void onActivityCreated(@NonNull Activity a, @Nullable Bundle b) {}
-        public void onActivityStarted(@NonNull Activity a) {}
-        public void onActivityPaused(@NonNull Activity a) {}
-        public void onActivityStopped(@NonNull Activity a) {}
-        public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle b) {}
-        public void onActivityDestroyed(@NonNull Activity a) {}
     };
 
     private static boolean hiddenRetriesLifecycleCallbacksRegistered;
@@ -2953,25 +2945,7 @@ public final class RestoreOriginalTitlesPatch {
      *         and with single spaces.
      */
     private static String normalizeTitle(String title) {
-        title = Normalizer.normalize(title, Normalizer.Form.NFKC);
-        StringBuilder builder = new StringBuilder(title.length());
-        boolean space = false;
-        for (int i = 0, length = title.length(); i < length; i++) {
-            final char c = title.charAt(i);
-            if (Character.getType(c) == Character.FORMAT) {
-                continue;
-            }
-            if (Character.isWhitespace(c) || Character.isSpaceChar(c)) {
-                space = Utils.isNotEmpty(builder);
-                continue;
-            }
-            if (space) {
-                builder.append(' ');
-                space = false;
-            }
-            builder.append(c);
-        }
-        return builder.toString();
+        return CopyTextPatch.normalize(Normalizer.normalize(title, Normalizer.Form.NFKC));
     }
 
     /**
