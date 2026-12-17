@@ -239,6 +239,8 @@ public class NavigationBarPatch {
             return;
         }
 
+        MusicGlassNavigationBar.settingsButtonCreated(view);
+
         try {
             GestureDetector detector = new GestureDetector(view.getContext(), new GestureDetector.SimpleOnGestureListener() {
                 @Override
