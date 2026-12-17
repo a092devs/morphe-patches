@@ -123,6 +123,10 @@ public class ColorPickerPreference extends EditTextPreference implements Setting
     /** Whether the opacity slider is enabled. */
     private boolean opacitySliderEnabled = false;
 
+    /** Runs if the next dialog closes without a color saved by its OK button. */
+    @Nullable
+    private Runnable onNextDialogCancelled;
+
     public static final int ID_PREFERENCE_COLOR_DOT =
             getIdentifierOrThrow(ResourceType.ID, "preference_color_dot");
     public static final int LAYOUT_MORPHE_COLOR_DOT_WIDGET =
@@ -164,6 +168,14 @@ public class ColorPickerPreference extends EditTextPreference implements Setting
      */
     public void setOpacitySliderEnabled(boolean enabled) {
         this.opacitySliderEnabled = enabled;
+    }
+
+    /**
+     * Runs once if the next dialog closes without a color saved by its OK button,
+     * such as with its cancel button, the back gesture or a touch outside of it.
+     */
+    public void setOnNextDialogCancelled(@Nullable Runnable onCancelled) {
+        this.onNextDialogCancelled = onCancelled;
     }
 
     public ColorPickerPreference(Context context) {
@@ -434,6 +446,9 @@ public class ColorPickerPreference extends EditTextPreference implements Setting
         contentContainer.addView(inputLayout);
 
         final int originalColor = currentColor;
+        final Runnable onCancelled = onNextDialogCancelled;
+        onNextDialogCancelled = null;
+        final boolean[] saved = {false};
         CustomDialog customDialog = new CustomDialog.Builder(context)
                 .setTitle(getTitle() != null ? getTitle().toString() : str("morphe_settings_color_picker_title"))
                 .setOkButton(() -> {
@@ -448,6 +463,7 @@ public class ColorPickerPreference extends EditTextPreference implements Setting
                             return;
                         }
                         setText(colorString);
+                        saved[0] = true;
                     } catch (Exception ex) {
                         // Should never happen due to a bad color string,
                         // since the text is validated and fixed while the user types.
@@ -489,6 +505,13 @@ public class ColorPickerPreference extends EditTextPreference implements Setting
         // Configure and show the dialog.
         Dialog dialog = customDialog.getDialog();
         dialog.setCanceledOnTouchOutside(cancelDialogOnTouchOutside());
+        if (onCancelled != null) {
+            dialog.setOnDismissListener(dialogInterface -> {
+                if (!saved[0]) {
+                    onCancelled.run();
+                }
+            });
+        }
         dialog.show();
     }
 
