@@ -730,7 +730,7 @@ Second \"item\" text"</string>
   <string name="morphe_player_top_buttons_background_summary">同時顯示播放器頂部按鈕後方的控制按鈕背景，以便在明亮影片上仍能清晰辨識</string>
   <!-- layout.buttons.overlay.glassPlayerControlButtonsPatch -->
   <string name="morphe_glass_player_control_buttons_title">玻璃播放器控制背景</string>
-  <string name="morphe_glass_player_control_buttons_summary">將播放器控制按鈕、影片時間和全螢幕快速操作的背景繪製為磨砂玻璃效果。需要 Android 12 或更高版本</string>
+  <string name="morphe_glass_player_control_buttons_summary">將播放器控制按鈕、影片時間、全螢幕快速操作以及 SponsorBlock 跳過按鈕的背景繪製為磨砂玻璃效果。需要 Android 12 或更高版本</string>
   <string name="morphe_glass_player_control_buttons_tint_title">玻璃播放器控制著色</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_none">無著色</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_blue">藍色</string>

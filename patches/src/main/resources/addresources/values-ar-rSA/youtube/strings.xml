@@ -733,7 +733,7 @@ Second \"item\" text"</string>
   <string name="morphe_player_top_buttons_background_summary">يعرض خلفية أزرار التحكم خلف الأزرار الموجودة في الجزء العلوي من المشغل أيضاً، بحيث تظل مقروءة فوق الفيديو الساطع</string>
   <!-- layout.buttons.overlay.glassPlayerControlButtonsPatch -->
   <string name="morphe_glass_player_control_buttons_title">خلفية زجاجية لعناصر التحكم بالمشغل</string>
-  <string name="morphe_glass_player_control_buttons_summary">رسم خلفية أزرار التحكم بالمشغل، ووقت الفيديو، وإجراءات الشاشة الكاملة السريعة كزجاج متجمد. يتطلب Android 12 أو إصداراً أحدث</string>
+  <string name="morphe_glass_player_control_buttons_summary">رسم خلفية أزرار التحكم بالمشغل، ووقت الفيديو، وإجراءات الشاشة الكاملة السريعة، وأزرار تخطي SponsorBlock كزجاج متجمد. يتطلب Android 12 أو إصداراً أحدث</string>
   <string name="morphe_glass_player_control_buttons_tint_title">تلوين عناصر التحكم الزجاجية بالمشغل</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_none">بلا تلوين</string>
   <string name="morphe_glass_player_control_buttons_tint_entry_blue">أزرق</string>
