@@ -1351,6 +1351,15 @@ public final class FeedVideoCardsPatch {
             return NOT_READY;
         }
         if (!hasVideoBadge(thumbnail, thumbnail, new Rect())) {
+            // The inline player hides the duration badge of the card it plays. The card is still a
+            // single video, recognized by its description or element.
+            if (PlayerType.getCurrent() == PlayerType.INLINE_MINIMAL) {
+                String playingId = findVideoIdByDescription(root, false);
+                if (playingId != null && (playingId.equals(VideoInformation.getVideoId())
+                        || playingId.equals(VideoInformation.getPlayerResponseVideoId()))) {
+                    return playingId;
+                }
+            }
             // A mix or a playlist, which shows a badge without a duration.
             return PLAYLIST;
         }
