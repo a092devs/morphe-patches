@@ -64,8 +64,12 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_DOWNLOAD_BUTTON_IN_PODCAST = new BooleanSetting("morphe_music_hide_podcast_episode_download_button", FALSE, true);
     public static final BooleanSetting HIDE_EXPLORE_SHELF = new BooleanSetting("morphe_music_hide_explore_shelf", FALSE, true);
     public static final BooleanSetting HIDE_FILTER_BAR = new BooleanSetting("morphe_music_hide_filter_bar", FALSE, true);
+    public static final BooleanSetting HIDE_FLOATING_PLAY_BUTTON = new BooleanSetting("morphe_music_hide_floating_play_button", FALSE, true);
     public static final BooleanSetting HIDE_GRID_SHELVES = new BooleanSetting("morphe_music_hide_grid_shelves", FALSE, true);
     public static final BooleanSetting HIDE_HORIZONTAL_SHELVES = new BooleanSetting("morphe_music_hide_horizontal_shelves", FALSE, true);
+    public static final BooleanSetting HIDE_LIBRARY_EPISODES_FOR_LATER = new BooleanSetting("morphe_music_hide_library_episodes_for_later", FALSE, true);
+    public static final BooleanSetting HIDE_LIBRARY_LIKED_MUSIC = new BooleanSetting("morphe_music_hide_library_liked_music", FALSE, true);
+    public static final BooleanSetting HIDE_LIBRARY_ARTISTS = new BooleanSetting("morphe_music_hide_library_artists", FALSE, true);
     public static final BooleanSetting HIDE_LIST_SHELVES = new BooleanSetting("morphe_music_hide_list_shelves", FALSE, true);
     public static final BooleanSetting HIDE_NEW_BUTTON = new BooleanSetting("morphe_music_hide_new_button", FALSE, true);
     public static final BooleanSetting HIDE_NEW_FROM_SHELF = new BooleanSetting("morphe_music_hide_new_from_shelf", FALSE, true);
@@ -337,6 +341,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting LYRICS_LYRICINFO_LOCKSCREEN = new BooleanSetting("morphe_music_lyrics_lyricinfo_lockscreen", FALSE, false, parent(LYRICS_ENABLED));
     public static final BooleanSetting LYRICS_MINIPLAYER = new BooleanSetting("morphe_music_lyrics_miniplayer", FALSE, false, parent(LYRICS_ENABLED));
     public static final BooleanSetting LYRICS_PLAYER_LIVE = new BooleanSetting("morphe_music_lyrics_player_live", FALSE, false, parent(LYRICS_ENABLED));
+    public static final BooleanSetting LYRICS_PLAYER_LIVE_HIDE_ARTIST = new BooleanSetting("morphe_music_lyrics_player_live_hide_artist", FALSE, false, parentsAll(parent(LYRICS_ENABLED), parent(LYRICS_PLAYER_LIVE)));
     public static final BooleanSetting LYRICS_FORCE_CAPITALIZE = new BooleanSetting("morphe_music_lyrics_force_capitalize", FALSE, false, parent(LYRICS_ENABLED));
     public static final BooleanSetting LYRICS_STRIP_TRAILING_PUNCTUATION = new BooleanSetting("morphe_music_lyrics_strip_trailing_punctuation", FALSE, false, parent(LYRICS_ENABLED));
     public static final BooleanSetting LYRICS_HAN_FORM = new BooleanSetting("morphe_music_lyrics_han_form", FALSE, false, parent(LYRICS_ENABLED));
@@ -587,6 +592,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final IntegerSetting MINIPLAYER_GLASS_CORNER_RADIUS = new IntegerSetting("morphe_music_miniplayer_glass_corner_radius", 18, false, parent(MINIPLAYER_GLASS));
     public static final IntegerSetting MINIPLAYER_GLASS_ARTWORK_PADDING = new IntegerSetting("morphe_music_miniplayer_glass_artwork_padding", 7, false, parent(MINIPLAYER_GLASS));
     public static final BooleanSetting CHANGE_MINIPLAYER_COLOR = new BooleanSetting("morphe_music_change_miniplayer_color", FALSE, true, parentNot(MINIPLAYER_GLASS));
+    public static final BooleanSetting CUSTOM_MINIPLAYER_COLOR = new BooleanSetting("morphe_music_custom_miniplayer_color", FALSE, true, parentsAll(parent(CHANGE_MINIPLAYER_COLOR), parentNot(MINIPLAYER_GLASS)));
+    public static final StringSetting CUSTOM_MINIPLAYER_COLOR_VALUE = new StringSetting("morphe_music_custom_miniplayer_color_value", "#3F51B5", true, parentsAll(parent(CHANGE_MINIPLAYER_COLOR), parent(CUSTOM_MINIPLAYER_COLOR), parentNot(MINIPLAYER_GLASS)));
     public static final BooleanSetting CHANGE_NAVIGATION_BAR_COLOR = new BooleanSetting("morphe_music_change_navigation_bar_color", FALSE, true, parentsAll(parent(CHANGE_MINIPLAYER_COLOR), parentNot(NAVIGATION_BAR_GLASS)));
 
     // SoundProof
