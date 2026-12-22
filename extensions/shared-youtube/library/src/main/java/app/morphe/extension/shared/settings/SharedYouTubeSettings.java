@@ -36,8 +36,6 @@ import app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch.JavaScriptClient
 import app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch.JavaScriptVariantAvailability;
 import app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch.WebsiteClientAvailability;
 import app.morphe.extension.shared.spoof.js.JavaScriptVariant;
-import app.morphe.extension.shared.theme.ThemeColorPatch.ThemeColorChangeForegroundAvailability;
-import app.morphe.extension.shared.theme.ThemeColorPatch.ThemeColorCustomAvailability;
 import app.morphe.extension.shared.theme.ThemeColorPatch.ThemeColorDark;
 import app.morphe.extension.shared.theme.ThemeColorPatch.ThemeColorLight;
 
@@ -91,9 +89,14 @@ public class SharedYouTubeSettings extends BaseSettings {
     // Theme
     public static final EnumSetting<ThemeColorDark> THEME_COLOR_DARK = new EnumSetting<>("morphe_theme_color_dark", ThemeColorDark.PURE_BLACK, true);
     public static final EnumSetting<ThemeColorLight> THEME_COLOR_LIGHT = new EnumSetting<>("morphe_theme_color_light", ThemeColorLight.WHITE, true);
-    public static final StringSetting THEME_COLOR_DARK_CUSTOM = new StringSetting("morphe_theme_color_dark_custom", "#0F0F0F", true, new ThemeColorCustomAvailability(THEME_COLOR_DARK));
-    public static final StringSetting THEME_COLOR_LIGHT_CUSTOM = new StringSetting("morphe_theme_color_light_custom", "#FFFFFF", true, new ThemeColorCustomAvailability(THEME_COLOR_LIGHT));
-    public static final BooleanSetting THEME_COLOR_CHANGE_FOREGROUND = new BooleanSetting("morphe_theme_color_change_foreground", false, true, new ThemeColorChangeForegroundAvailability());
+    public static final StringSetting THEME_COLOR_DARK_CUSTOM = new StringSetting("morphe_theme_color_dark_custom", "#0F0F0F", true);
+    public static final StringSetting THEME_COLOR_LIGHT_CUSTOM = new StringSetting("morphe_theme_color_light_custom", "#FFFFFF", true);
+    public static final StringSetting THEME_COLOR_DARK_FOREGROUND = new StringSetting("morphe_theme_color_dark_foreground", "#FFFFFF", true);
+    public static final StringSetting THEME_COLOR_LIGHT_FOREGROUND = new StringSetting("morphe_theme_color_light_foreground", "#000000", true);
+    public static final StringSetting THEME_COLOR_DARK_ACCENT = new StringSetting("morphe_theme_color_dark_accent", "#FF0000", true);
+    public static final StringSetting THEME_COLOR_LIGHT_ACCENT = new StringSetting("morphe_theme_color_light_accent", "#FF0000", true);
+    public static final BooleanSetting MUSIC_LIGHT_THEME = new BooleanSetting("morphe_music_light_theme", FALSE, true);
+    public static final BooleanSetting THEME_COLOR_CHANGE_FOREGROUND = new BooleanSetting("morphe_theme_color_change_foreground", FALSE, true);
     public static final BooleanSetting THEME_LAST_USED_DARK_MODE = new BooleanSetting("morphe_theme_last_used_dark_mode", Utils.isDarkModeEnabled(), false, ImportExport.EXCLUDE);
     public static final IntegerSetting THEME_LAST_SPLASH_SCREEN_INDEX = new IntegerSetting("morphe_theme_last_splash_screen_index", -1, false, ImportExport.EXCLUDE);
 
@@ -129,6 +132,10 @@ public class SharedYouTubeSettings extends BaseSettings {
     public static final StringSetting SPOOF_VIDEO_STREAMS_WEBSITE_SCRIPTLETS = new StringSetting("morphe_spoof_video_streams_website_scriptlets", "", true, new WebsiteClientAvailability());
     public static final StringSetting SPOOF_VIDEO_STREAMS_PLAYER_JS_HASH_VALUE = new StringSetting("morphe_spoof_video_streams_player_js_hash_value", "", true, ImportExport.EXCLUDE);
     public static final LongSetting SPOOF_VIDEO_STREAMS_PLAYER_JS_SAVED_MILLISECONDS = new LongSetting("morphe_spoof_video_streams_player_js_saved_milliseconds", -1L, false, ImportExport.EXCLUDE);
+    public static final StringSetting SPOOF_VIDEO_STREAMS_EDGE_VERSION = new StringSetting("morphe_spoof_video_streams_edge_version", "", false, ImportExport.EXCLUDE);
+    public static final StringSetting SPOOF_VIDEO_STREAMS_WEBVIEW_VERSION = new StringSetting("morphe_spoof_video_streams_webview_version", "", false, ImportExport.EXCLUDE);
+    public static final StringSetting SPOOF_VIDEO_STREAMS_WEBSITE_VERSION = new StringSetting("morphe_spoof_video_streams_website_version", "", false, ImportExport.EXCLUDE);
+    public static final LongSetting SPOOF_VIDEO_STREAMS_WEBSITE_VERSION_SAVED_MILLISECONDS = new LongSetting("morphe_spoof_video_streams_website_version_saved_milliseconds", -1L, false, ImportExport.EXCLUDE);
     public static final StringSetting OAUTH2_REFRESH_TOKEN = new StringSetting("morphe_oauth2_refresh_token", "", false, ImportExport.EXCLUDE);
     public static final StringSetting SPOOF_VIDEO_STREAMS_CLIENT_IDS = new StringSetting("morphe_spoof_video_streams_clent_id", "", false, ImportExport.EXCLUDE);
     public static final BooleanSetting SPOOF_VIDEO_STREAMS_CLIENT_FAILING_DIALOG = new BooleanSetting("morphe_spoof_video_streams_client_failing_dialog", FALSE, false, ImportExport.EXCLUDE);

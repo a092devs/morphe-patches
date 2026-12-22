@@ -14,14 +14,26 @@ import static app.morphe.extension.shared.StringRef.str;
 
 import android.graphics.Color;
 
+import androidx.annotation.Nullable;
+
 import java.util.Arrays;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.theme.ThemeColorPatch;
 import app.morphe.extension.youtube.settings.Settings;
 
 @SuppressWarnings("unused")
 public final class SeekbarColorPatch {
+
+    private static final boolean SEEKBAR_CUSTOM_COLOR_ENABLED = Settings.SEEKBAR_CUSTOM_COLOR.get();
+
+    private static final boolean HIDE_SEEKBAR_THUMBNAIL_ENABLED = Settings.HIDE_SEEKBAR_THUMBNAIL.get();
+
+    /**
+     * If the seekbar can take the accent of the theme.
+     */
+    private static final boolean THEME_ACCENT_AVAILABLE = ThemeColorPatch.isPatchIncluded();
 
     /**
      * Default color of the litho seekbar.
@@ -57,21 +69,22 @@ public final class SeekbarColorPatch {
     private static final int customSeekbarColor;
 
     /**
-     * Custom seekbar hue, saturation, and brightness values.
-     */
-    private static final float[] customSeekbarColorHSV = new float[3];
-
-    /**
      * Custom seekbar color, used for linear gradient replacements.
      */
     private static final int[] customSeekbarColorGradient = new int[2];
+
+    /**
+     * The gradient of the accent of the theme, which is made again when the app shows the other theme.
+     */
+    @Nullable
+    private static volatile int[] accentGradient;
 
     static {
         float[] hsv = new float[3];
         Color.colorToHSV(ORIGINAL_SEEKBAR_COLOR, hsv);
         ORIGINAL_SEEKBAR_COLOR_BRIGHTNESS = hsv[2];
 
-        customSeekbarColor = isCustomSeekbarColorEnabled()
+        customSeekbarColor = SEEKBAR_CUSTOM_COLOR_ENABLED
                 ? loadCustomSeekbarColor()
                 : ORIGINAL_SEEKBAR_COLOR;
     }
@@ -79,7 +92,6 @@ public final class SeekbarColorPatch {
     private static int loadCustomSeekbarColor() {
         try {
             final int color = Color.parseColor(Settings.SEEKBAR_CUSTOM_COLOR_PRIMARY.get());
-            Color.colorToHSV(color, customSeekbarColorHSV);
             customSeekbarColorGradient[0] = color;
             customSeekbarColorGradient[1] = Color.parseColor(Settings.SEEKBAR_CUSTOM_COLOR_ACCENT.get());
 
@@ -93,36 +105,66 @@ public final class SeekbarColorPatch {
         }
     }
 
+    /**
+     * @return The color of the seekbar, or null if it keeps the red of the app: its own color, or the accent of
+     *         the theme the app shows, which changes with the theme while the app runs.
+     */
+    @Nullable
+    private static Integer getReplacementColor() {
+        if (SEEKBAR_CUSTOM_COLOR_ENABLED) {
+            return customSeekbarColor;
+        }
+        return THEME_ACCENT_AVAILABLE ? ThemeColorPatch.getAccentColor() : null;
+    }
+
+    /**
+     * @return The gradient of the seekbar, or null if it keeps the gradient of the app.
+     */
+    @Nullable
+    private static int[] getReplacementGradient() {
+        if (SEEKBAR_CUSTOM_COLOR_ENABLED) {
+            return customSeekbarColorGradient;
+        }
+
+        Integer accent = THEME_ACCENT_AVAILABLE ? ThemeColorPatch.getAccentColor() : null;
+        if (accent == null) {
+            return null;
+        }
+        int[] gradient = accentGradient;
+        if (gradient == null || gradient[0] != accent) {
+            gradient = new int[]{accent, accent};
+            accentGradient = gradient;
+        }
+        return gradient;
+    }
+
     public static int getSeekbarColor() {
-        return isCustomSeekbarColorEnabled() ? loadCustomSeekbarColor() : ORIGINAL_SEEKBAR_COLOR;
+        Integer color = getReplacementColor();
+        return color == null ? ORIGINAL_SEEKBAR_COLOR : color;
     }
 
     public static int getSeekbarAccentColor() {
-        if (isCustomSeekbarColorEnabled()) {
-            loadCustomSeekbarColor();
-            return customSeekbarColorGradient[1];
-        }
-        return ORIGINAL_SEEKBAR_COLOR;
+        int[] gradient = getReplacementGradient();
+        return gradient == null ? customSeekbarColorGradient[1] : gradient[1];
     }
 
+    /**
+     * @return If the seekbar has a color of its own or the accent of the theme.
+     */
     public static boolean isCustomSeekbarColorEnabled() {
-        return Settings.SEEKBAR_CUSTOM_COLOR.get();
+        return getReplacementColor() != null;
     }
 
     @SuppressWarnings("SameReturnValue")
     public static boolean isPatchIncluded() {
-        return true;
-    }
-
-    public static boolean isHideSeekbarThumbnailEnabled() {
-        return Settings.HIDE_SEEKBAR_THUMBNAIL.get();
+        return false; // Modified during patching.
     }
 
     /**
      * Injection point.
      */
     public static boolean showWatchHistoryProgressDrawable(boolean original) {
-        return !isHideSeekbarThumbnailEnabled() && original;
+        return !HIDE_SEEKBAR_THUMBNAIL_ENABLED && original;
     }
 
     /**
@@ -135,7 +177,7 @@ public final class SeekbarColorPatch {
      */
     public static int getLithoColor(int colorValue) {
         if (colorValue == ORIGINAL_SEEKBAR_COLOR) {
-            if (isHideSeekbarThumbnailEnabled()) {
+            if (HIDE_SEEKBAR_THUMBNAIL_ENABLED) {
                 return 0x0;
             }
 
@@ -169,30 +211,28 @@ public final class SeekbarColorPatch {
     public static int[] getPlayerLinearGradient(int[] original, int x0, int y1) {
         // This hook is used for both the player and the feed.
         // Feed usage always has x0 and y1 value of zero, and the player is always non-zero.
-        if (isHideSeekbarThumbnailEnabled() && x0 == 0 && y1 == 0) {
+        if (HIDE_SEEKBAR_THUMBNAIL_ENABLED && x0 == 0 && y1 == 0) {
             return HIDDEN_SEEKBAR_GRADIENT_COLORS;
         }
-        if (isCustomSeekbarColorEnabled()) {
-            loadCustomSeekbarColor();
-            return customSeekbarColorGradient;
-        }
-        return original;
+        int[] gradient = getReplacementGradient();
+        return gradient != null
+                ? gradient
+                : original;
     }
 
     /**
      * Injection point.
      */
     public static int[] getLithoLinearGradient(int[] colors, float[] positions) {
-        if (isCustomSeekbarColorEnabled() || isHideSeekbarThumbnailEnabled()) {
+        int[] gradient = getReplacementGradient();
+        if (gradient != null || HIDE_SEEKBAR_THUMBNAIL_ENABLED) {
             // Most litho usage of linear gradients is hooked here,
             // so must only change if the values are those for the seekbar.
             if ((Arrays.equals(FEED_ORIGINAL_SEEKBAR_GRADIENT_COLORS, colors)
                     && Arrays.equals(FEED_ORIGINAL_SEEKBAR_GRADIENT_POSITIONS, positions))) {
-                if (isHideSeekbarThumbnailEnabled()) {
-                    return HIDDEN_SEEKBAR_GRADIENT_COLORS;
-                }
-                loadCustomSeekbarColor();
-                return customSeekbarColorGradient;
+                return HIDE_SEEKBAR_THUMBNAIL_ENABLED
+                        ? HIDDEN_SEEKBAR_GRADIENT_COLORS
+                        : gradient;
             }
 
             Logger.printDebug(() -> "Ignoring gradient colors: " + colorArrayToHex(colors)
@@ -208,12 +248,13 @@ public final class SeekbarColorPatch {
      * Overrides color when video player seekbar is clicked.
      */
     public static int getVideoPlayerSeekbarClickedColor(int colorValue) {
-        if (!isCustomSeekbarColorEnabled()) {
+        Integer color = getReplacementColor();
+        if (color == null) {
             return colorValue;
         }
 
         return colorValue == ORIGINAL_SEEKBAR_COLOR
-                ? getSeekbarColor()
+                ? color
                 : colorValue;
     }
 
@@ -223,8 +264,9 @@ public final class SeekbarColorPatch {
      * Overrides color used for the video player seekbar.
      */
     public static int getVideoPlayerSeekbarColor(int originalColor) {
-        return isCustomSeekbarColorEnabled()
-                ? getSeekbarColorValue(originalColor)
+        Integer color = getReplacementColor();
+        return color != null
+                ? getSeekbarColorValue(originalColor, color)
                 : originalColor;
     }
 
@@ -232,9 +274,8 @@ public final class SeekbarColorPatch {
      * Color parameter is changed to the custom seekbar color, while retaining
      * the brightness and alpha changes of the parameter value compared to the original seekbar color.
      */
-    private static int getSeekbarColorValue(int originalColor) {
+    private static int getSeekbarColorValue(int originalColor, int seekbarColor) {
         try {
-            final int customColor = loadCustomSeekbarColor();
             final int alphaDifference = Color.alpha(originalColor) - Color.alpha(ORIGINAL_SEEKBAR_COLOR);
 
             // The seekbar uses the same color but different brightness for different situations.
@@ -243,11 +284,13 @@ public final class SeekbarColorPatch {
             final float brightnessDifference = hsv[2] - ORIGINAL_SEEKBAR_COLOR_BRIGHTNESS;
 
             // Apply the brightness difference to the custom seekbar color.
-            hsv[0] = customSeekbarColorHSV[0];
-            hsv[1] = customSeekbarColorHSV[1];
-            hsv[2] = Utils.clamp(customSeekbarColorHSV[2] + brightnessDifference, 0, 1);
+            float[] seekbarHsv = new float[3];
+            Color.colorToHSV(seekbarColor, seekbarHsv);
+            hsv[0] = seekbarHsv[0];
+            hsv[1] = seekbarHsv[1];
+            hsv[2] = Utils.clamp(seekbarHsv[2] + brightnessDifference, 0, 1);
 
-            final int replacementAlpha = Utils.clamp(Color.alpha(customColor) + alphaDifference, 0, 255);
+            final int replacementAlpha = Utils.clamp(Color.alpha(seekbarColor) + alphaDifference, 0, 255);
             final int replacementColor = Color.HSVToColor(replacementAlpha, hsv);
             Logger.printDebug(() -> String.format("Original color: #%08X  replacement color: #%08X",
                             originalColor, replacementColor));
