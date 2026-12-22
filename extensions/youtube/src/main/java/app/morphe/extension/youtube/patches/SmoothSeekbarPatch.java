@@ -150,6 +150,11 @@ public final class SmoothSeekbarPatch {
         int drawnRight;
 
         /**
+         * X of the thumb in the last draw.
+         */
+        int drawnThumbX;
+
+        /**
          * Right edge of the played part when the last seek with a transition started.
          */
         int transitionStartRight;
@@ -412,13 +417,38 @@ public final class SmoothSeekbarPatch {
             if (isEnabled()) {
                 SeekbarProgress progress = seekbars.get(seekbar);
                 ProgressBar bar = asProgressBar(seekbar);
-                if (progress != null && bar != null && progress.thumbAtPlayedTime && thumbX == progress.playedThumbX
-                        && !bar.patch_isThumbDragged()) {
-                    return thumbX + progress.drawnRight - progress.playedRight;
+                if (progress != null && bar != null) {
+                    progress.drawnThumbX = progress.thumbAtPlayedTime && thumbX == progress.playedThumbX
+                            && !bar.patch_isThumbDragged()
+                            ? thumbX + progress.drawnRight - progress.playedRight
+                            : thumbX;
+                    return progress.drawnThumbX;
                 }
             }
         } catch (Exception ex) {
             Logger.printException(() -> "getThumbX failure", ex);
+        }
+        return thumbX;
+    }
+
+    /**
+     * Injection point. Called when the seekbar publishes the position of the thumb, which the pill with the seeked
+     * seconds follows: on every progress update, before it is drawn, and on every draw.
+     *
+     * @return The x of the thumb to publish. During the transition of a seek it is the x of the last draw,
+     *         so the pill does not jump to the new time ahead of the thumb.
+     */
+    public static int getPublishedThumbX(View seekbar, int thumbX) {
+        try {
+            if (isEnabled()) {
+                SeekbarProgress progress = seekbars.get(seekbar);
+                if (progress != null && !((ProgressBar) seekbar).patch_isThumbDragged()
+                        && SystemClock.uptimeMillis() - progress.transitionStartTime < SEEK_TRANSITION_DURATION_MS) {
+                    return progress.drawnThumbX;
+                }
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "getPublishedThumbX failure", ex);
         }
         return thumbX;
     }
