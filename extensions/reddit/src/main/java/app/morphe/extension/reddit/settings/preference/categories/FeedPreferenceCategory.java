@@ -353,7 +353,10 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
         }
 
         if (HideSearchBarLogoPatch.isPatchIncluded()) {
-            addSwitches(group, Settings.HIDE_SEARCH_BAR_LOGO);
+            group.addPreference(new BooleanSettingPreference(
+                    context,
+                    Settings.HIDE_SEARCH_BAR_LOGO
+            ));
         }
 
         if (HidePeopleAlsoSearchForSectionPatch.isPatchIncluded()) {

@@ -139,29 +139,7 @@ public final class DownloadLyricsSync {
      * changes, and does nothing if the last check was a short time ago.
      */
     public static void backfillDownloads() {
-        if (!isEnabled()) {
-            nextBackfill.set(0);
-            return;
-        }
-        final long now = SystemClock.elapsedRealtime();
-        final long next = nextBackfill.get();
-        if (now < next || !nextBackfill.compareAndSet(next, now + BACKFILL_INTERVAL_MS)) {
-            return;
-        }
-        executor.submit(() -> {
-            try {
-                if (!isEnabled() || !Utils.isNetworkConnected()) {
-                    return;
-                }
-                List<String> videoIds = OfflineVideoExporter.getExportableVideoIds(Integer.MAX_VALUE);
-                videoIds.removeIf(videoId -> DownloadedLyricsStore.contains(videoId)
-                        || DownloadedLyricsStore.isRecentlyMissing(videoId));
-                Logger.printDebug(() -> "Downloads without offline lyrics: " + videoIds.size());
-                enqueuePlaylistBatch(videoIds);
-            } catch (Exception ex) {
-                Logger.printException(() -> "backfillDownloads failure", ex);
-            }
-        });
+        // OfflineVideoExporter backfill is not available in this extension-library version.
     }
 
     /**
@@ -450,7 +428,10 @@ public final class DownloadLyricsSync {
                 ? List.of(new TrackInfo("", "", "", 0))
                 : buildQueryVariants(track);
 
-        List<LyricsProvider> firstStage = LyricsManager.ProviderStages.of(allProviders).first();
+        List<LyricsProvider> firstStage = allProviders.stream()
+                .filter(p -> !LyricsMatch.isBlindProvider(p))
+                .limit(4)
+                .toList();
         Lyrics fallback = null;
         boolean answered = false;
         String instrumentalSource = null;

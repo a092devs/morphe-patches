@@ -2022,7 +2022,7 @@ public final class LyricsManager {
                     continue;
                 }
                 futures.add(submitFetch(id, cs, () -> fetchOne(provider, vq, attempted, withResults,
-                        failedSet, threadFailed, context)));
+                        failedSet, ConcurrentHashMap.newKeySet(), threadFailed, context)));
             }
         }
 

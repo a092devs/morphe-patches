@@ -151,20 +151,20 @@ public final class LyricsPanelInstaller {
                 }
                 return;
             }
-            if (isAny(key,
-                    Settings.LYRICS_SOURCE, Settings.LYRICS_SPLIT_BACKGROUND,
-                    LyricsFilterDefaults.LYRICS_SHOW_INSTRUMENTAL,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_REMOVE_THRESHOLD,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_MARGIN,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_MAX_REMOVE_RATIO,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_CREDIT_THRESHOLD,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_DECORATION_THRESHOLD,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_EXCLUDE_THRESHOLD,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_DRY_RUN,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_BASELINE_SIGMAS,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_BASELINE_MIN_SAMPLES,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_MIN_LEXICAL_OVERLAP,
-                    LyricsFilterDefaults.LYRICS_EMBEDDING_MIDDLE_LEXICAL_BONUS)) {
+            if (Settings.LYRICS_SOURCE.key.equals(key)
+                    || Settings.LYRICS_SPLIT_BACKGROUND.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_SHOW_INSTRUMENTAL.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_REMOVE_THRESHOLD.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_MARGIN.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_MAX_REMOVE_RATIO.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_CREDIT_THRESHOLD.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_DECORATION_THRESHOLD.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_EXCLUDE_THRESHOLD.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_DRY_RUN.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_BASELINE_SIGMAS.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_BASELINE_MIN_SAMPLES.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_MIN_LEXICAL_OVERLAP.key.equals(key)
+                    || LyricsFilterDefaults.LYRICS_EMBEDDING_MIDDLE_LEXICAL_BONUS.key.equals(key)) {
                 LyricsManager.getInstance().reloadAfterSettingsChange();
                 return;
             }

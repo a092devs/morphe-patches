@@ -90,7 +90,7 @@ public final class DownloadedLyricsStore {
             return;
         }
         try {
-            AtomicFiles.writeText(file, "");
+            ImportedLyricsStore.writeAtomically(file, new byte[0]);
         } catch (IOException ex) {
             Logger.printDebug(() -> "Could not mark missing lyrics for " + videoId, ex);
         }
