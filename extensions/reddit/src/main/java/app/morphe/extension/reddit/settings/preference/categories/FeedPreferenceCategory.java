@@ -273,7 +273,10 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
         }
 
         if (HidePostMenuButtonPatch.isPatchIncluded()) {
-            addSwitches(group, Settings.HIDE_FEED_POST_MENU_BUTTON);
+            group.addPreference(new BooleanSettingPreference(
+                    context,
+                    Settings.HIDE_FEED_POST_MENU_BUTTON
+            ));
         }
 
         if (ShowFlairsInHomeFeedPatch.isPatchIncluded()) {
