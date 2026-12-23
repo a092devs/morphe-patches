@@ -26,6 +26,7 @@ import app.morphe.extension.reddit.patches.HideHomeTabsPatch;
 import app.morphe.extension.reddit.patches.HidePeopleAlsoSearchForSectionPatch;
 import app.morphe.extension.reddit.patches.HidePinnedPostsPatch;
 import app.morphe.extension.reddit.patches.HidePostHeaderElementsPatch;
+import app.morphe.extension.reddit.patches.HidePostMenuButtonPatch;
 import app.morphe.extension.reddit.patches.HideTrendingShelvesPatch;
 import app.morphe.extension.reddit.patches.HideVideosForYouShelfPatch;
 import app.morphe.extension.reddit.patches.HomeFeedTabsPatch;
@@ -67,6 +68,7 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                 FeedMediaMaxHeightPatch.isPatchIncluded() ||
                 ShowViewCountPatch.isPatchIncluded() ||
                 HidePostHeaderElementsPatch.isPatchIncluded() ||
+                HidePostMenuButtonPatch.isPatchIncluded() ||
                 ShowFlairsInHomeFeedPatch.isPatchIncluded() ||
                 ShowPostTextInFeedPatch.isPatchIncluded() ||
                 AlwaysShowHidePatch.isPatchIncluded() ||
@@ -268,6 +270,10 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                     context,
                     Settings.HIDE_FEED_POST_HEADER
             ));
+        }
+
+        if (HidePostMenuButtonPatch.isPatchIncluded()) {
+            addSwitches(group, Settings.HIDE_FEED_POST_MENU_BUTTON);
         }
 
         if (ShowFlairsInHomeFeedPatch.isPatchIncluded()) {
