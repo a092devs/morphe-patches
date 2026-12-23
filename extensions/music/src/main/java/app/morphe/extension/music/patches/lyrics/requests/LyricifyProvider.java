@@ -177,7 +177,8 @@ public final class LyricifyProvider implements LyricsProvider {
         JSONObject response = new JSONObject(json);
 
         if (response.optBoolean("isInstrumental", false)) {
-            return null;
+            return FetchResult.searched(Lyrics.INSTRUMENTAL,
+                    resolved.titles(), resolved.artists(), 0L, track);
         }
 
         final String text = LyricsRequests.optString(response, "text");

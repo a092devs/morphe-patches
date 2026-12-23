@@ -89,15 +89,17 @@ public final class LRCLIBProvider implements LyricsProvider {
         // Synced always wins over plain, so a plain exact match only stands when no search
         // result has timings either.
         FetchResult exact = fetchExact(track);
-        final boolean exactFound = exact != null && exact.lyrics() != Lyrics.NOT_FOUND;
+        final boolean exactFound = exact != null && !exact.lyrics().isEmpty();
         if (exactFound && LyricsRequests.syncRank(exact.lyrics()) > 0) {
             return exact;
         }
         FetchResult searched = fetchSearch(track);
+        final boolean searchedFound = searched != null && !searched.lyrics().isEmpty();
         if (!exactFound) {
-            return searched;
+            // An instrumental entry only counts if no other entry has lyrics.
+            return searchedFound || exact == null ? searched : exact;
         }
-        if (searched != null && searched.lyrics() != Lyrics.NOT_FOUND
+        if (searchedFound
                 && LyricsRequests.syncRank(searched.lyrics()) > LyricsRequests.syncRank(exact.lyrics())) {
             return searched;
         }
@@ -219,7 +221,7 @@ public final class LRCLIBProvider implements LyricsProvider {
         }
 
         FetchResult best = null;
-        int bestRank = -1;
+        int bestRank = -2;
         int bestCombined = -1;
         for (int i = 0; i < resultsLength; i++) {
             JSONObject candidate = results.optJSONObject(i);
@@ -234,10 +236,11 @@ public final class LRCLIBProvider implements LyricsProvider {
                             candidate.optString("artistName", ""),
                             candidate.optInt("duration", 0),
                             candidateLyrics, track);
-                    final int rank = LyricsRequests.syncRank(candidateLyrics);
-                    int trackScore = combined - rank;
-                    // Any synced match beats any plain one; the score only breaks ties
-                    // between results with the same kind of timings.
+                    final int syncRank = LyricsRequests.syncRank(candidateLyrics);
+                    final int rank = candidateLyrics == Lyrics.INSTRUMENTAL ? -1 : syncRank;
+                    int trackScore = combined - syncRank;
+                    // Any synced match beats any plain one, and that beats an instrumental entry.
+                    // The score only breaks ties between results with the same kind of timings.
                     if (trackScore >= LyricsRequests.SOFT_MIN
                             && (rank > bestRank || (rank == bestRank && combined > bestCombined))) {
                         bestRank = rank;
@@ -256,10 +259,8 @@ public final class LRCLIBProvider implements LyricsProvider {
     }
 
     @Nullable
-    private Lyrics toLyrics(JSONObject response) {
-        if (response.optBoolean("instrumental", false)) {
-            return Lyrics.NOT_FOUND;
-        }
+    Lyrics toLyrics(JSONObject response) {
+        boolean instrumental = response.optBoolean("instrumental", false);
 
         final int id = response.optInt("id", -1);
         final String sourceUrl = id > 0 ? "https://lrclib.net/tracks/" + id : null;
@@ -273,6 +274,7 @@ public final class LRCLIBProvider implements LyricsProvider {
             if (fromFile != null && !fromFile.isEmpty()) {
                 return fromFile;
             }
+            instrumental |= fromFile == Lyrics.INSTRUMENTAL;
         }
 
         String synced = LyricsRequests.optString(response, "syncedLyrics");
@@ -294,7 +296,7 @@ public final class LRCLIBProvider implements LyricsProvider {
             }
         }
 
-        return null;
+        return instrumental ? Lyrics.INSTRUMENTAL : null;
     }
 
     @Nullable

@@ -131,9 +131,8 @@ public final class YouTubeMusicProvider implements LyricsProvider {
                 }
             }
 
-            final String instrumental = lyricsData.optString("lyrics", "");
-            if (instrumental.contains("[Instrumental]") || instrumental.contains("♪")) {
-                return Lyrics.NOT_FOUND;
+            if (isInstrumentalText(lyricsData.optString("lyrics", ""))) {
+                return Lyrics.INSTRUMENTAL;
             }
         }
 
@@ -147,6 +146,17 @@ public final class YouTubeMusicProvider implements LyricsProvider {
         }
 
         return null;
+    }
+
+    /** Whether the text has only music notes or the word "Instrumental", and is not empty. */
+    static boolean isInstrumentalText(String text) {
+        for (String line : text.split("\n")) {
+            if (!MiniLyricsTimeline.isInstrumentalMarker(line)
+                    && !MiniLyricsTimeline.isInstrumentalPlaceholder(line)) {
+                return false;
+            }
+        }
+        return !text.trim().isEmpty();
     }
 
     @Nullable
@@ -363,7 +373,9 @@ public final class YouTubeMusicProvider implements LyricsProvider {
             return FetchResult.of(androidResult);
         }
 
-        return null;
+        return plainResult == Lyrics.INSTRUMENTAL || androidResult == Lyrics.INSTRUMENTAL
+                ? FetchResult.of(Lyrics.INSTRUMENTAL)
+                : null;
     }
 
     @Nullable
