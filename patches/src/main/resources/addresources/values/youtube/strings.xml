@@ -768,6 +768,9 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <!-- 'Home' should be translated using the same localized wording YouTube displays for the tab. -->
     <string name="morphe_hide_home_button_title">Hide Home button</string>
     <!-- 'You' should be translated using the same localized wording YouTube displays for the tab. -->
+    <string name="morphe_you_button">You</string>
+    <string name="morphe_move_you_button_to_toolbar_title">Move You button to toolbar</string>
+    <string name="morphe_move_you_button_to_toolbar_summary">Shows the You button in the toolbar instead of the navigation bar</string>
     <string name="morphe_hide_you_button_title">Hide You button</string>
     <string name="morphe_hide_you_button_user_dialog_message">"This hides the \'You\' button, which is used to access Settings.
 
@@ -1334,6 +1337,10 @@ Changes include:
     <string name="morphe_queue_type_entry_2">Native queue</string>
     <string name="morphe_queue_type_entry_3">Morphe queue</string>
     <string name="morphe_queue_type_entry_4">Morphe queue client side</string>
+
+    <!-- layout.font.restoreOldYouTubeFontPatch -->
+    <string name="morphe_restore_old_youtube_font_title">Restore old YouTube font</string>
+    <string name="morphe_restore_old_youtube_font_summary">Uses the previous YouTube font instead of the new YouTube Marquee font</string>
 
     <!-- layout.formfactor.changeFormFactorPatch -->
     <string name="morphe_change_form_factor_title">Device layout</string>
