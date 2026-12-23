@@ -81,7 +81,7 @@ public final class LyricsMatch {
         if (lyrics == null) {
             return "";
         }
-        final String providerName = lyrics.providerName();
+        String providerName = lyrics.providerName();
         if (isSpicyLyricsName(providerName)) {
             return "SpicyLyrics";
         }

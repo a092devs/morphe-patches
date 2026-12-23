@@ -8,6 +8,7 @@
 package app.morphe.extension.reddit.settings.preference;
 
 import static app.morphe.extension.shared.StringRef.str;
+import static app.morphe.extension.shared.ui.ColorAlpha.withOpacity;
 
 import android.app.Activity;
 import android.content.Context;
@@ -65,6 +66,7 @@ import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.shared.ui.Dim;
+import app.morphe.extension.shared.ui.ViewTree;
 
 /**
  * Styles the Morphe settings like the Compose settings of Reddit 2026.25.0+:
@@ -456,7 +458,7 @@ public final class RedditSettingsStyle {
     public static void setAppToggleColors(long checkedThumb, long checkedTrack, long checkedBorder, long checkedIcon,
                                           long uncheckedThumb, long uncheckedTrack, long uncheckedBorder, long uncheckedIcon) {
         try {
-            final long[] values = {checkedThumb, checkedTrack, checkedBorder, checkedIcon,
+            long[] values = {checkedThumb, checkedTrack, checkedBorder, checkedIcon,
                     uncheckedThumb, uncheckedTrack, uncheckedBorder, uncheckedIcon};
             AppToggleColors current = appToggleColors;
             if (current != null && Arrays.equals(current.values, values)) {
@@ -555,10 +557,6 @@ public final class RedditSettingsStyle {
         return getBackgroundColor();
     }
 
-    private static int withAlpha(int color, float alpha) {
-        return (color & 0x00FFFFFF) | (Math.round(alpha * 255) << 24);
-    }
-
     /**
      * Toolbar title. The app uses pure white or black for screen titles.
      */
@@ -590,7 +588,7 @@ public final class RedditSettingsStyle {
     private static ColorStateList textColors(int color) {
         return new ColorStateList(
                 new int[][]{{-android.R.attr.state_enabled}, {}},
-                new int[]{withAlpha(color, 0.38f), color}
+                new int[]{withOpacity(color, 0.38f), color}
         );
     }
 
@@ -747,7 +745,7 @@ public final class RedditSettingsStyle {
             title.setTextColor(textColors(getTextColor()));
 
             // Container of the title and the subtitle.
-            final Object titleParent = title.getParent();
+            Object titleParent = title.getParent();
             if (titleParent instanceof View textContainer && titleParent != view) {
                 textContainer.setPaddingRelative(
                         textContainer.getPaddingStart(), Dim.dp12, textContainer.getPaddingEnd(), Dim.dp12);
@@ -767,8 +765,7 @@ public final class RedditSettingsStyle {
             }
         }
 
-        Switch toggle = findSwitch(view);
-        if (toggle != null) {
+        if (ViewTree.find(view, child -> child instanceof Switch) instanceof Switch toggle) {
             styleToggle(toggle);
             toggle.setOnTouchListener((v, event) -> {
                 int action = event.getAction();
@@ -862,21 +859,9 @@ public final class RedditSettingsStyle {
     }
 
     private static void hideIconFrame(View row, View icon) {
-        final Object iconParent = icon.getParent();
+        Object iconParent = icon.getParent();
         ((iconParent instanceof View && iconParent != row) ? (View) iconParent : icon)
                 .setVisibility(View.GONE);
-    }
-
-    @Nullable
-    private static Switch findSwitch(View view) {
-        if (view instanceof Switch) return (Switch) view;
-        if (view instanceof ViewGroup group) {
-            for (int i = 0, count = group.getChildCount(); i < count; i++) {
-                Switch toggle = findSwitch(group.getChildAt(i));
-                if (toggle != null) return toggle;
-            }
-        }
-        return null;
     }
 
     /**
@@ -1013,7 +998,7 @@ public final class RedditSettingsStyle {
 
         protected int color(int color) {
             final float stateAlpha = enabled ? 1f : 0.4f;
-            return withAlpha(color, (Color.alpha(color) / 255f) * stateAlpha * (alpha / 255f));
+            return withOpacity(color, (Color.alpha(color) / 255f) * stateAlpha * (alpha / 255f));
         }
 
         @Override

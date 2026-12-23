@@ -66,6 +66,7 @@ import app.morphe.extension.youtube.patches.utils.FeedVideoCardsPatch;
 import app.morphe.extension.youtube.patches.utils.ProtoNode;
 import app.morphe.extension.youtube.settings.DiscoveredNames;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.shared.ChannelIds;
 import app.morphe.extension.youtube.shared.NavigationBar;
 import app.morphe.extension.youtube.shared.NavigationBar.NavigationButton;
 import app.morphe.extension.youtube.shared.PlayerType;
@@ -120,6 +121,10 @@ public final class LayoutComponentsFilter extends Filter {
      */
     private static final int BADGE_VIEW_MODEL_FIELD = 1147;
     private static final int[] BADGE_VIEW_MODEL_PATH = {194476615, 7, BADGE_VIEW_MODEL_FIELD};
+    /**
+     * Badge view model anywhere in an element of a single video.
+     */
+    private static final int[] ANY_BADGE_PATH = {BADGE_VIEW_MODEL_FIELD};
     private static final int BADGE_ICON_FIELD = 7;
     /**
      * Logging data of a badge, and its visual element type.
@@ -151,8 +156,6 @@ public final class LayoutComponentsFilter extends Filter {
      * Browse id of the community page of a channel, which shows only community posts.
      */
     private static final String COMMUNITY_PAGE_BROWSE_ID = "FEcommunity_page";
-
-    private static final int CHANNEL_ID_LENGTH = 24;
 
     public static final int CONTAINER_ID = ResourceUtils.getIdentifier(
             ResourceType.ID, "time_bar_chapter_title_container");
@@ -243,6 +246,11 @@ public final class LayoutComponentsFilter extends Filter {
      * Template of the cards of a newer layout, which have no url of the mix.
      */
     private static final String LOCKUP_TEMPLATE = "lockup.e";
+
+    /**
+     * Template of the videos of playlists, channels and the watch history.
+     */
+    private static final String GRID_VIDEO_TEMPLATE = "grid_video_wrapper.e";
 
     /**
      * Icon of the 'Members only' badge of the videos of channel memberships.
@@ -614,7 +622,7 @@ public final class LayoutComponentsFilter extends Filter {
 
         // Identifiers.
 
-        final var cellDivider = new StringFilterGroup(
+        var cellDivider = new StringFilterGroup(
                 Settings.HIDE_COMPACT_BANNER,
                 // Empty padding and a relic from very old YT versions.
                 // Not related to compact banner but included here to avoid adding another setting.
@@ -684,7 +692,7 @@ public final class LayoutComponentsFilter extends Filter {
                 )
         );
 
-        final var liveChatReplay = new StringFilterGroup(
+        var liveChatReplay = new StringFilterGroup(
                 Settings.HIDE_LIVE_CHAT_REPLAY_BUTTON,
                 "live_chat_ep_entrypoint.e"
         );
@@ -726,13 +734,13 @@ public final class LayoutComponentsFilter extends Filter {
                 MEMBERS_ONLY_PLAYLIST_BROWSE_ID_PREFIX
         );
 
-        final var privacyPolicyToS = new StringFilterGroup(
+        var privacyPolicyToS = new StringFilterGroup(
                 Settings.HIDE_ACCOUNT_MENU_PRIVACY_TOS_FOOTER,
                 "privacy_tos_cell.e"
         );
 
         // The hint shown in the player during seek gestures. The identifier is versioned.
-        final var seekEduOverlay = new StringFilterGroup(
+        var seekEduOverlay = new StringFilterGroup(
                 Settings.HIDE_PLAYER_GESTURE_HINTS,
                 "seek_edu_overlay"
         );
@@ -752,7 +760,7 @@ public final class LayoutComponentsFilter extends Filter {
 
         // Paths.
 
-        final var artistCard = new StringFilterGroup(
+        var artistCard = new StringFilterGroup(
                 Settings.HIDE_ARTIST_CARDS,
                 "official_card"
         );
@@ -763,7 +771,7 @@ public final class LayoutComponentsFilter extends Filter {
         // - the button is rare
         // - always hiding makes the Morphe settings simpler and easier to understand
         // - nobody is going to notice the redundant button is always hidden
-        final var audioTrackButton = new StringFilterGroup(
+        var audioTrackButton = new StringFilterGroup(
                 null,
                 "multi_feed_icon_button"
         );
@@ -778,12 +786,12 @@ public final class LayoutComponentsFilter extends Filter {
                 "content_metadata.e"
         );
 
-        final var channelLinksPreview = new StringFilterGroup(
+        var channelLinksPreview = new StringFilterGroup(
                 Settings.HIDE_LINKS_PREVIEW,
                 "attribution.e"
         );
 
-        final var channelMembersShelf = new StringFilterGroup(
+        var channelMembersShelf = new StringFilterGroup(
                 Settings.HIDE_MEMBERS_SHELF,
                 "member_recognition_shelf"
         );
@@ -801,7 +809,7 @@ public final class LayoutComponentsFilter extends Filter {
                 "button.e"
         );
 
-        final var channelWatermark = new StringFilterGroup(
+        var channelWatermark = new StringFilterGroup(
                 Settings.HIDE_CHANNEL_WATERMARK,
                 "featured_channel_watermark_overlay"
         );
@@ -855,7 +863,7 @@ public final class LayoutComponentsFilter extends Filter {
                 "post_base_wrapper_slim.e"
         );
 
-        final var compactBanner = new StringFilterGroup(
+        var compactBanner = new StringFilterGroup(
                 Settings.HIDE_COMPACT_BANNER,
                 "compact_banner"
         );
@@ -865,7 +873,7 @@ public final class LayoutComponentsFilter extends Filter {
                 "compact_channel.e"
         );
 
-        final var compactChannelBar = new StringFilterGroup(
+        var compactChannelBar = new StringFilterGroup(
                 Settings.HIDE_CHANNEL_BAR,
                 "compact_channel_bar"
         );
@@ -898,12 +906,12 @@ public final class LayoutComponentsFilter extends Filter {
                 "vnd.youtube.music://music.youtube.com/channel/"
         );
 
-        final var crowdfundingBox = new StringFilterGroup(
+        var crowdfundingBox = new StringFilterGroup(
                 Settings.HIDE_CROWDFUNDING_BOX,
                 "donation_shelf"
         );
 
-        final var emergencyBox = new StringFilterGroup(
+        var emergencyBox = new StringFilterGroup(
                 Settings.HIDE_EMERGENCY_BOX,
                 "emergency_onebox"
         );
@@ -919,17 +927,17 @@ public final class LayoutComponentsFilter extends Filter {
                 SUMMARY_CARD_FEEDBACK
         );
 
-        final var imageShelf = new StringFilterGroup(
+        var imageShelf = new StringFilterGroup(
                 Settings.HIDE_IMAGE_SHELF,
                 "image_shelf"
         );
 
-        final var infoPanel = new StringFilterGroup(
+        var infoPanel = new StringFilterGroup(
                 Settings.HIDE_INFO_PANELS,
                 "publisher_transparency_panel"
         );
 
-        final var medicalPanel = new StringFilterGroup(
+        var medicalPanel = new StringFilterGroup(
                 Settings.HIDE_MEDICAL_PANELS,
                 "medical_panel"
         );
@@ -956,18 +964,18 @@ public final class LayoutComponentsFilter extends Filter {
         );
 
         // The preview of the comments is loaded separately and added to the post, so it's hidden by its component.
-        final var postCommentsPreview = new StringFilterGroup(
+        var postCommentsPreview = new StringFilterGroup(
                 Settings.HIDE_POST_COMMENTS_PREVIEW,
                 "post_comments_carousel.e"
         );
 
         // The like and dislike buttons share their data, so the dislike button alone is hidden by its component.
-        final var postDislikeButton = new StringFilterGroup(
+        var postDislikeButton = new StringFilterGroup(
                 Settings.HIDE_POST_DISLIKE_BUTTON,
                 "post_dislike_button.e"
         );
 
-        final var postsShelf = new StringFilterGroup(
+        var postsShelf = new StringFilterGroup(
                 Settings.HIDE_POSTS_SHELF,
                 "post_shelf"
         );
@@ -988,7 +996,7 @@ public final class LayoutComponentsFilter extends Filter {
                 "single_item_information_panel"
         );
 
-        final var subscribedChannelsBar = new StringFilterGroup(
+        var subscribedChannelsBar = new StringFilterGroup(
                 Settings.HIDE_SUBSCRIBED_CHANNELS_BAR,
                 "subscriptions_channel_bar"
         );
@@ -999,12 +1007,12 @@ public final class LayoutComponentsFilter extends Filter {
                 "subscriptions_channel_bar_channel.e"
         );
 
-        final var subscribersCommunityGuidelines = new StringFilterGroup(
+        var subscribersCommunityGuidelines = new StringFilterGroup(
                 Settings.HIDE_SUBSCRIBERS_COMMUNITY_GUIDELINES,
                 "sponsorships_comments_upsell"
         );
 
-        final var subscriptionsChipBar = new StringFilterGroup(
+        var subscriptionsChipBar = new StringFilterGroup(
                 Settings.HIDE_FILTER_BAR_IN_FEED,
                 "subscriptions_chip_bar"
         );
@@ -1065,10 +1073,12 @@ public final class LayoutComponentsFilter extends Filter {
                 MEMBERS_ONLY_BADGE_ICON
         );
 
-        // Labels such as 'Auto-dubbed' or 'Hyped' in the metadata of the feed cards of a newer A/B test.
+        // Labels such as 'Auto-dubbed' or 'Hyped' in the metadata of the feed cards of a newer A/B test,
+        // and in the metadata of the videos of playlists, channels, the watch history and the 'You' tab.
         videoMetadataLabels = new StringFilterGroup(
                 Settings.HIDE_VIDEO_LABELS,
-                "content_metadata.e"
+                "content_metadata.e",
+                "metadata_content.e"
         );
 
         videoRecommendationLabels = new StringFilterGroup(
@@ -1087,17 +1097,17 @@ public final class LayoutComponentsFilter extends Filter {
                 "yt_outline_info_circle"
         );
 
-        final var videoThumbnail = new StringFilterGroup(
+        var videoThumbnail = new StringFilterGroup(
                 Settings.HIDE_VIDEO_THUMBNAIL,
                 "video_lockup_thumbnail.e"
         );
 
-        final var videoTitle = new StringFilterGroup(
+        var videoTitle = new StringFilterGroup(
                 Settings.HIDE_VIDEO_TITLE,
                 "player_overlay_video_heading.e"
         );
 
-        final var webLinkPanel = new StringFilterGroup(
+        var webLinkPanel = new StringFilterGroup(
                 Settings.HIDE_WEB_SEARCH_RESULTS,
                 "web_link_panel",
                 "web_result_panel"
@@ -1191,7 +1201,7 @@ public final class LayoutComponentsFilter extends Filter {
      * and the related videos below the player are not part of the channel.
      */
     private static boolean isChannelPage() {
-        return isChannelId(browseId)
+        return ChannelIds.isChannelId(browseId)
                 && !PlayerType.getCurrent().isMaximizedOrFullscreen();
     }
 
@@ -1773,7 +1783,7 @@ public final class LayoutComponentsFilter extends Filter {
             }
 
             final boolean summaryOnly = style == ExpandableCardStyle.HIDE_SUMMARY_ONLY;
-            final String elementText = FeedVideoCardsPatch.getElementText(bytes);
+            String elementText = FeedVideoCardsPatch.getElementText(bytes);
             if (!elementText.contains(VIDEO_LOCKUP_TEMPLATE)
                     || (summaryOnly && !elementText.contains(SUMMARY_CARD_FEEDBACK))) {
                 return bytes;
@@ -1825,7 +1835,7 @@ public final class LayoutComponentsFilter extends Filter {
                 return bytes;
             }
 
-            final String elementText = FeedVideoCardsPatch.getElementText(bytes);
+            String elementText = FeedVideoCardsPatch.getElementText(bytes);
             if (!elementText.contains(LOCKUP_TEMPLATE) || !elementText.contains(VIEW_COUNT_ICON)) {
                 return bytes;
             }
@@ -2417,7 +2427,8 @@ public final class LayoutComponentsFilter extends Filter {
     /**
      * Injection point.
      * Removes the labels from the cards (lockup.e), from the videos of the classic layout
-     * (video_lockup_with_attachment.e), such as the search results, and from the Shorts of the Shorts shelf.
+     * (video_lockup_with_attachment.e), such as the search results, from the videos of playlists, channels
+     * and the watch history (grid_video_wrapper.e), and from the Shorts of the Shorts shelf.
      * When RenderNext draws these elements, the labels are not parts of their own that the filters can hide.
      * The same labels are hidden as when the elements are drawn with Litho.
      */
@@ -2427,10 +2438,11 @@ public final class LayoutComponentsFilter extends Filter {
                 return bytes;
             }
 
-            final String elementText = FeedVideoCardsPatch.getElementText(bytes);
+            String elementText = FeedVideoCardsPatch.getElementText(bytes);
             final boolean isLockup = elementText.contains(LOCKUP_TEMPLATE)
                     || elementText.contains(VIDEO_LOCKUP_TEMPLATE);
-            if (!isLockup && !elementText.contains(SHORTS_CELL_TEMPLATE)) {
+            final boolean isGridVideo = !isLockup && elementText.contains(GRID_VIDEO_TEMPLATE);
+            if (!isLockup && !isGridVideo && !elementText.contains(SHORTS_CELL_TEMPLATE)) {
                 return bytes;
             }
 
@@ -2440,10 +2452,11 @@ public final class LayoutComponentsFilter extends Filter {
             }
 
             boolean modified = false;
-            if (isLockup) {
+            if (isLockup || isGridVideo) {
                 // Only labels with an icon, and 'Earns commission'.
                 // Other badges without an icon, such as 'Featured', are not labels.
-                for (ProtoNode badge : ProtoNode.findMessages(element, CARD_METADATA_BADGE_PATH)) {
+                for (ProtoNode badge : ProtoNode.findMessages(element,
+                        isGridVideo ? ANY_BADGE_PATH : CARD_METADATA_BADGE_PATH)) {
                     String icon = badgeIcon(badge);
                     if (!isCommissionBadge(badge) && (icon == null || isMembersOnlyBadge(icon)
                             || !Utils.startsWithAny(icon, "yt_fill_", "yt_outline_"))) {
@@ -2557,7 +2570,7 @@ public final class LayoutComponentsFilter extends Filter {
     @Nullable
     private static LockupViewModel getLockupCard(byte[] buffer, String icon) throws InvalidProtocolBufferException {
         // The icon is checked first, so that only the few cards with the icon are parsed.
-        final String elementText = FeedVideoCardsPatch.getElementText(buffer);
+        String elementText = FeedVideoCardsPatch.getElementText(buffer);
         if (!elementText.contains(LOCKUP_TEMPLATE) || !elementText.contains(icon)) {
             return null;
         }
@@ -2721,10 +2734,6 @@ public final class LayoutComponentsFilter extends Filter {
         return bytes;
     }
 
-    private static boolean isChannelId(String value) {
-        return value.length() == CHANNEL_ID_LENGTH && value.startsWith("UC");
-    }
-
     /**
      * @return The fields of the messages that hold the buttons,
      *         except the ones inside the buttons (such as menus).
@@ -2764,7 +2773,7 @@ public final class LayoutComponentsFilter extends Filter {
                                                 boolean hideChannelButton) {
         for (ProtoNode text : ProtoNode.textNodes(button)) {
             String value = text.getText();
-            if (hideChannelButton && isChannelId(value)) {
+            if (hideChannelButton && ChannelIds.isChannelId(value)) {
                 return true;
             }
             for (StringFilterGroup buttonId : buttonIds) {

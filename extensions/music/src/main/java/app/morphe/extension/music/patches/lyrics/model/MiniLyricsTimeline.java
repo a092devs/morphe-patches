@@ -14,6 +14,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import app.morphe.extension.music.patches.lyrics.ui.LyricsTextUtils;
 import app.morphe.extension.music.patches.lyrics.ui.SectionDotsMotion;
 
 /**
@@ -124,7 +125,7 @@ public final class MiniLyricsTimeline {
             final int cp = text.codePointAt(at);
             at += Character.charCount(cp);
             // 0xFE0F is the emoji presentation selector.
-            if (Character.isWhitespace(cp) || Character.isSpaceChar(cp) || cp == 0xFE0F) continue;
+            if (LyricsTextUtils.isWhitespace(cp) || cp == 0xFE0F) continue;
             if ((cp >= '♩' && cp <= '♬') || cp == MUSICAL_NOTE || cp == MULTIPLE_MUSICAL_NOTES) {
                 note = true;
             } else {

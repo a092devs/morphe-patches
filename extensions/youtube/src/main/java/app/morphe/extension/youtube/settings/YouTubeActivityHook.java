@@ -10,15 +10,12 @@
 
 package app.morphe.extension.youtube.settings;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.preference.PreferenceFragment;
 import android.view.View;
-import android.widget.Toolbar;
 
 import androidx.annotation.Nullable;
 
@@ -31,10 +28,12 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseActivityHook;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.settings.preference.AbstractPreferenceFragment;
+import app.morphe.extension.shared.settings.preference.ToolbarPreferenceFragment;
+import app.morphe.extension.shared.settings.search.BaseSearchViewController;
 import app.morphe.extension.shared.spoof.SpoofAppVersionPatch;
 import app.morphe.extension.youtube.patches.VersionCheckPatch;
+import app.morphe.extension.youtube.settings.assistant.YouTubeSettingsAssistantHost;
 import app.morphe.extension.youtube.settings.preference.YouTubePreferenceFragment;
-import app.morphe.extension.youtube.settings.search.YouTubeSearchViewController;
 
 /**
  * Hooks {@link GoogleApiActivity} to inject a custom {@link YouTubePreferenceFragment}
@@ -58,12 +57,6 @@ public class YouTubeActivityHook extends BaseActivityHook {
     }
 
     private static int currentThemeValueOrdinal = -1; // Must initially be a non-valid enum ordinal value.
-
-    /**
-     * Controller for managing search view components in the toolbar.
-     */
-    @SuppressLint("StaticFieldLeak")
-    public static YouTubeSearchViewController searchViewController;
 
     /**
      * Injection point.
@@ -104,7 +97,7 @@ public class YouTubeActivityHook extends BaseActivityHook {
      */
     @Override
     protected void customizeActivityTheme(Activity activity) {
-        final var theme = Utils.isDarkModeEnabled()
+        var theme = Utils.isDarkModeEnabled()
                 ? "Theme.YouTube.Settings.Dark"
                 : "Theme.YouTube.Settings";
         activity.setTheme(ResourceUtils.getIdentifierOrThrow(ResourceType.STYLE, theme));
@@ -116,7 +109,7 @@ public class YouTubeActivityHook extends BaseActivityHook {
     @Override
     protected int getToolbarBackgroundColor() {
         final boolean darkModeEnabled = Utils.isDarkModeEnabled();
-        final String colorName = darkModeEnabled
+        String colorName = darkModeEnabled
                 ? "yt_black3"
                 : "yt_white1";
         final int defaultColor = darkModeEnabled
@@ -147,26 +140,16 @@ public class YouTubeActivityHook extends BaseActivityHook {
         };
     }
 
-    /**
-     * Adds search view components to the toolbar for {@link YouTubePreferenceFragment}.
-     *
-     * @param activity The activity hosting the toolbar.
-     * @param toolbar  The configured toolbar.
-     * @param fragment The PreferenceFragment associated with the activity.
-     */
     @Override
-    protected void onPostToolbarSetup(Activity activity, Toolbar toolbar, PreferenceFragment fragment) {
-        if (fragment instanceof YouTubePreferenceFragment) {
-            searchViewController = YouTubeSearchViewController.addSearchViewComponents(
-                    activity, toolbar, (YouTubePreferenceFragment) fragment);
-        }
+    protected void attachSettingsAssistant(Activity activity, BaseSearchViewController controller) {
+        YouTubeSettingsAssistantHost.attach(activity, controller);
     }
 
     /**
      * Creates a new {@link YouTubePreferenceFragment} for the activity.
      */
     @Override
-    protected PreferenceFragment createPreferenceFragment() {
+    protected ToolbarPreferenceFragment createPreferenceFragment() {
         return new YouTubePreferenceFragment();
     }
 
