@@ -641,7 +641,23 @@ public final class ReturnYouTubeDislikeButtons {
      * @return If the view draws any text, such as a Litho host that has mounted a text.
      */
     private static boolean hostShowsText(View view) {
-        return !ElementHostsPatch.getTexts(view).isEmpty();
+        if (!ElementHostsPatch.getTexts(view).isEmpty()) {
+            return true;
+        }
+        if (view instanceof TextView tv && !TextUtils.isEmpty(tv.getText())) {
+            return true;
+        }
+        try {
+            Object tc = view.getClass().getMethod("getTextContent").invoke(view);
+            if (tc != null) {
+                Object items = tc.getClass().getMethod("getTextItems").invoke(tc);
+                if (items instanceof java.util.Collection<?> c && !c.isEmpty()) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     /**
@@ -795,7 +811,7 @@ public final class ReturnYouTubeDislikeButtons {
             }
             // The count goes beside the icon, which only the dislike button of the old
             // action bar has room for. Every other button is square.
-            final boolean beside = !isLike && (likeCountHidden || hasOwnLabel()) && host.getWidth() > host.getHeight();
+            final boolean beside = !isLike && (likeCountHidden || hasOwnLabel() || segmentedMarginGiven) && host.getWidth() > host.getHeight();
             // The RenderNext like button is always found with its dislike button.
             if (!isLike && !beside && !likeButtonSearched && !drawnByElement && host.getWidth() > 0) {
                 likeButtonSearched = true;

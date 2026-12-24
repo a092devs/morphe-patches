@@ -45,7 +45,9 @@ public class SpotifyTokenPreference extends Preference {
                 && !Settings.SPOTIFY_TOKEN.get().isBlank();
         setSummary(rejected
                 ? str("morphe_music_animated_artwork_spotify_token_summary_rejected")
-                : defaultSummary);
+                : (defaultSummary != null
+                        ? defaultSummary
+                        : str("morphe_music_animated_artwork_spotify_token_summary")));
     }
 
     @Override
