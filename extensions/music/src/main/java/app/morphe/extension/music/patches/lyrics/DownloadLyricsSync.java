@@ -177,10 +177,9 @@ public final class DownloadLyricsSync {
      * so an in-flight worker cannot write files back after the clear completes.
      */
     public static long clearDownloaded() {
-        long freed;
+        long freed = 0L;
         synchronized (STORE_LOCK) {
             batchGeneration.incrementAndGet();
-            freed = DownloadedLyricsStore.clear();
         }
         synchronized (DownloadLyricsSync.class) {
             savedCount.set(0);

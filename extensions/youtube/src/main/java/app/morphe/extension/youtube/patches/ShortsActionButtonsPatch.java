@@ -51,6 +51,7 @@ import app.morphe.extension.shared.patches.RenderNextElementsPatch;
 import app.morphe.extension.shared.returnyoutubedislike.ReturnYouTubeDislike;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.youtube.patches.components.ShortsFilter;
+import app.morphe.extension.youtube.patches.shortslikephoto.ShortsCustomLikePatch;
 import app.morphe.extension.youtube.patches.utils.requests.VideoDetailsRequest;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.videoplayer.ShortsDownloadButton;
@@ -282,6 +283,8 @@ public final class ShortsActionButtonsPatch {
      * Injection point. Called when the view of the Shorts fragment is created.
      */
     public static void onShortsViewCreated(View view) {
+        ShortsCustomLikePatch.onShortsViewCreated(view);
+
         try {
             if (!(view instanceof ViewGroup root) || roots.containsKey(root)) {
                 return;
