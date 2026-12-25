@@ -221,6 +221,8 @@ public final class PageAmbientColors {
      * the list, but not the glow behind it.
      */
     private static final int FROSTED_TOP_BAR_BACKDROP_ID = ResourceUtils.getIdentifier(ResourceType.ID, "frosted_top_bar_backdrop");
+    /** The bar of the filter chips below the toolbar, which is part of the top bar whatever its color is. */
+    private static final int FILTER_BAR_ID = ResourceUtils.getIdentifier(ResourceType.ID, "filter_bar");
     private static final int TOOLBAR_ID = ResourceUtils.getIdentifier(ResourceType.ID, "toolbar");
     /** The app darkens the status bar with this view over everything. */
     private static final int STATUS_BAR_VIEW_ID = ResourceUtils.getIdentifier(ResourceType.ID, "global_status_bar_view");
@@ -275,7 +277,7 @@ public final class PageAmbientColors {
     }
 
     private static boolean isOverlay(View view) {
-        return hasId(view, FROSTED_TOP_BAR_BACKDROP_ID);
+        return hasId(view, FROSTED_TOP_BAR_BACKDROP_ID) || hasId(view, FILTER_BAR_ID);
     }
 
     private static boolean isIndicator(View view) {
@@ -1053,7 +1055,7 @@ public final class PageAmbientColors {
             if (hasId(current, PANE_FRAGMENT_CONTAINER_ID)) {
                 if (!inFeed || !(current.getBackground() instanceof ColorDrawable page)) return 0;
                 final int raised = AmbientLightMath.raisedOnLightPage(color, page.getColor());
-                return raised == 0 && FeedCardLayoutPatch.cardsHaveAvatarGlow()
+                return raised == 0 && FeedCardLayoutPatch.usesCardLayout()
                         ? AmbientLightMath.cardOnLightPage(color, page.getColor())
                         : raised;
             }
@@ -3357,6 +3359,9 @@ public final class PageAmbientColors {
         @NonNull
         @Override
         public Drawable mutate() {
+            // The backgrounds of the same resource share their color, and a color the app gives
+            // this view must not change the other views.
+            if (original != null) original.mutate();
             return this;
         }
 
