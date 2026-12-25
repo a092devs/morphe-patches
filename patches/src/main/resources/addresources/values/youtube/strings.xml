@@ -685,6 +685,8 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_volume_boost_summary">Swiping up past maximum volume boosts it, which can distort loud audio</string>
 
     <!-- layout.animations.forceAnimationsPatch -->
+    <string name="morphe_animate_search_cursor_title">Animate search bar cursor</string>
+    <string name="morphe_animate_search_cursor_summary">The cursor glides while typing and fades instead of blinking</string>
     <string name="morphe_force_animations_title">Force animations</string>
     <string name="morphe_force_animations_entry_default">Default</string>
     <string name="morphe_force_animations_entry_always_on">Always on</string>
@@ -813,6 +815,8 @@ To access Settings, enable the Settings button via:
     <string name="morphe_navigation_bar_glass_bottom_margin_summary">Adjust the space between the glass navigation bar and the bottom of the screen or the system navigation</string>
     <string name="morphe_navigation_bar_glass_edge_title">Glass navigation bar edge</string>
     <string name="morphe_navigation_bar_glass_edge_summary">Draws the light edge around the glass navigation bar</string>
+    <string name="morphe_navigation_bar_glass_edge_match_player_title">Match glass player controls edge</string>
+    <string name="morphe_navigation_bar_glass_edge_match_player_summary">Draws the edge around the glass navigation bar as the same thin, even line as around the glass player controls</string>
     <string name="morphe_navigation_bar_glass_opacity_summary">Adjust the transparency level of the glass navigation bar (0 is transparent, 100 is opaque)</string>
     <string name="morphe_navigation_bar_glass_round_title">Round glass navigation bar</string>
     <string name="morphe_navigation_bar_glass_round_summary">Gives the glass navigation bar round ends, instead of corners like the glass miniplayer</string>
@@ -1439,6 +1443,7 @@ Settings → Playback (or Autoplay) → Autoplay next video"</string>
     <string name="morphe_hide_account_menu_badges_title">Hide Badges</string>
     <string name="morphe_hide_account_menu_downloads_title">Hide Downloads</string>
     <string name="morphe_hide_account_menu_filter_strings_title">Library / You bottom menu filter</string>
+    <string name="morphe_filter_names_add_text_hint">Part of a name to hide</string>
     <string name="morphe_filter_names_discovered_hint">Items are listed here once they were shown in the app</string>
     <string name="morphe_hide_account_menu_filter_strings_summary">Library / You bottom menu items to hide</string>
     <string name="morphe_hide_account_menu_liked_videos_title">Hide \'Liked videos\'</string>
@@ -2093,6 +2098,7 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_niconico_comments_timed_comments_with_replay_summary">On replays of live streams and Premieres, timed comments are also shown with the chat</string>
     <string name="morphe_niconico_comments_translate_title">Translate comments</string>
     <string name="morphe_niconico_comments_translate_summary">Translates foreign language comments before showing them on screen</string>
+    <string name="morphe_niconico_comments_translate_color_title">Translated text color</string>
     <string name="morphe_niconico_comments_translation_title">Translation</string>
     <string name="morphe_niconico_comments_travel_duration_title">Travel duration</string>
     <string name="morphe_niconico_comments_travel_duration_summary">How many seconds comments take to cross the screen. Lower values move faster</string>
@@ -2176,6 +2182,8 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_player_icon_style_entry_ionicons" translatable="false">Ionicons</string>
     <string name="morphe_player_icon_style_entry_sharp" translatable="false">Sharp</string>
     <string name="morphe_player_icon_style_entry_custom">Custom</string>
+    <string name="morphe_tint_player_icons_title">Use theme color for player icons</string>
+    <string name="morphe_tint_player_icons_summary">Player buttons use the text and icon color of the theme instead of white. Colors that are too dark to see over a video are not used</string>
 
     <!-- layout.player.overlay.customPlayerOverlayOpacityPatch -->
     <string name="morphe_player_overlay_opacity_title">Player overlay opacity</string>
