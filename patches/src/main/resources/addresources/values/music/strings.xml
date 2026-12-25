@@ -412,6 +412,12 @@ Pausing crossfade to watch a music video can leave some videos black. Pausing cr
     <!-- 'Added to queue' should be translated using the same localized wording YouTube Music displays for the toast. -->
     <string name="morphe_music_playlist_track_tap_added_to_queue">Added to queue</string>
 
+    <!-- layout.uploaddate.showUploadDatePatch -->
+    <string name="morphe_music_show_upload_date_title">Show upload date</string>
+    <string name="morphe_music_show_upload_date_summary">Shows below the artist how long ago the song or video was uploaded, in the player and in the song menu</string>
+    <string name="morphe_music_show_upload_date_exact_title">Show upload date as exact date</string>
+    <string name="morphe_music_show_upload_date_exact_summary">Shows the date the song or video was uploaded, such as Oct 25, 2009, instead of how long ago it was</string>
+
     <!-- layout.playlisttags.playlistTagsPatch -->
     <string name="morphe_music_playlist_tags_screen_title">Playlist tags</string>
     <string name="morphe_music_playlist_tags_screen_summary">Tag playlists and filter the Library by tag</string>
@@ -531,6 +537,10 @@ Pausing crossfade to watch a music video can leave some videos black. Pausing cr
     <!-- layout.miniplayer.miniplayerNextPreviousButtonsPatch -->
     <string name="morphe_music_miniplayer_next_button_title">Show Next button</string>
     <string name="morphe_music_miniplayer_previous_button_title">Show Previous button</string>
+
+    <!-- layout.miniplayer.miniplayerTopProgressBarPatch -->
+    <string name="morphe_music_miniplayer_top_progress_bar_title">Show progress bar at top</string>
+    <string name="morphe_music_miniplayer_top_progress_bar_summary">Shows the miniplayer progress bar while the miniplayer is at the top of the screen, such as when the lyrics or queue sheet is open</string>
 
     <!-- layout.miniplayer.enableForcedMiniplayerPatch -->
     <string name="morphe_music_enable_forced_miniplayer_title">Enable forced miniplayer</string>
@@ -1810,4 +1820,28 @@ Storage
     <string name="morphe_music_ask_music_save">Save</string>
     <string name="morphe_music_ask_music_saved">Saved %s and copied it as M3U</string>
     <string name="morphe_music_ask_music_replace_message">Replace %s with another song</string>
+
+    <!-- interaction.spectrogram.spectrogramPatch -->
+    <string name="morphe_music_spectrogram_title">Spectrogram</string>
+    <string name="morphe_music_spectrogram_summary">Adds a button to the top bar of the player that shows a live spectrogram of the song</string>
+    <string name="morphe_music_spectrogram_settings">Settings</string>
+    <string name="morphe_music_spectrogram_now">now</string>
+    <string name="morphe_music_spectrogram_waiting">Play a song to see it here</string>
+    <string name="morphe_music_spectrogram_colors">Colors</string>
+    <string name="morphe_music_spectrogram_colors_fire">Fire</string>
+    <string name="morphe_music_spectrogram_colors_gray">Gray</string>
+    <string name="morphe_music_spectrogram_colors_blue_yellow">Blue-yellow</string>
+    <string name="morphe_music_spectrogram_spacing">Pitch spacing</string>
+    <string name="morphe_music_spectrogram_spacing_musical">Musical</string>
+    <string name="morphe_music_spectrogram_spacing_even">Even</string>
+    <string name="morphe_music_spectrogram_quality">Quality</string>
+    <string name="morphe_music_spectrogram_quality_low">Low</string>
+    <string name="morphe_music_spectrogram_quality_medium">Medium</string>
+    <string name="morphe_music_spectrogram_quality_high">High</string>
+    <string name="morphe_music_spectrogram_quality_maximum">Max</string>
+    <string name="morphe_music_spectrogram_quiet">Quiet sounds: %s</string>
+    <string name="morphe_music_spectrogram_quiet_hidden">hidden</string>
+    <string name="morphe_music_spectrogram_quiet_normal">normal</string>
+    <string name="morphe_music_spectrogram_quiet_boosted">boosted</string>
+    <string name="morphe_music_spectrogram_sync">Sync: %s ms</string>
 </resources>
