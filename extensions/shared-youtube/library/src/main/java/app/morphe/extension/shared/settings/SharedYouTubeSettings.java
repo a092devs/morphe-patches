@@ -139,7 +139,8 @@ public class SharedYouTubeSettings extends BaseSettings {
     protected static final boolean MICROG_REPLACED_SPOOF_VIDEO_STREAMS;
 
     // Spoof video streams
-    public static final BooleanSetting SPOOF_VIDEO_STREAMS = new BooleanSetting("morphe_spoof_video_streams", TRUE, true, "morphe_spoof_video_streams_user_dialog_message", new SpoofVideoStreamsAvailability());
+    // Default OFF on rooted Xposed builds so Shorts/playback are never broken unless opted in.
+    public static final BooleanSetting SPOOF_VIDEO_STREAMS = new BooleanSetting("morphe_spoof_video_streams", FALSE, true, "morphe_spoof_video_streams_user_dialog_message", new SpoofVideoStreamsAvailability());
     public static final BooleanSetting SPOOF_VIDEO_STREAMS_STATS_FOR_NERDS = new BooleanSetting("morphe_spoof_video_streams_stats_for_nerds", TRUE, new StatsForNerdsAvailability());
     public static final BooleanSetting SPOOF_VIDEO_STREAMS_PLAYER_JS_QUACK = new BooleanSetting("morphe_spoof_video_streams_player_js_quack", TRUE, true, new JavaScriptClientAvailability());
     public static final EnumSetting<JavaScriptVariant> SPOOF_VIDEO_STREAMS_PLAYER_JS_VARIANT = new EnumSetting<>("morphe_spoof_video_streams_player_js_variant", JavaScriptVariant.HOUSE_BRAND, true, new JavaScriptVariantAvailability());

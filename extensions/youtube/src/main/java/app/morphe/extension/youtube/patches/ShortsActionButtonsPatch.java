@@ -845,8 +845,10 @@ public final class ShortsActionButtonsPatch {
                                int buttonWidth, int pitch, float alpha) {
             // Cells as wide as the action buttons, so the labels end the same distance from the side,
             // and at least as high as the distance between them while still growing for wrapped labels.
-            setCellSizes(layout, Math.max(MIN_CELL_WIDTH, buttonWidth), Math.max(0, pitch),
-                    iconBounds.height() > 0 ? Math.round(iconBounds.height()) : ICON_SIZE);
+            int rawIconHeight = iconBounds.height() > 0 ? Math.round(iconBounds.height()) : ICON_SIZE;
+            // Clamp to standard Shorts action icon bounds so oversized container/Lottie bounds never enlarge injected icons.
+            int iconSize = rawIconHeight > dp(34) ? ICON_SIZE : Math.max(dp(20), Math.min(dp(32), rawIconHeight));
+            setCellSizes(layout, Math.max(MIN_CELL_WIDTH, buttonWidth), Math.max(0, pitch), iconSize);
             layoutNow(overlay, layout);
 
             final float x = Math.round(iconBounds.centerX() - layout.getWidth() / 2f);
