@@ -444,7 +444,7 @@ public class RedditActivityHook {
                 dialog.setArguments(args);
             }
             dialog.show(fragmentManager, MORPHE_SETTINGS_DIALOG_TAG);
-        } catch (Exception ex) {
+        } catch (Throwable ex) {
             Logger.printException(() -> "showSettingsDialog failure", ex);
         }
     }
@@ -656,8 +656,13 @@ public class RedditActivityHook {
     }
 
     public static class MorpheSettingsDialog extends DialogFragment {
-        private static final int LAYOUT_MORPHE_SETTINGS_SEARCH_BAR = ResourceUtils.getIdentifierOrThrow(
-                ResourceType.LAYOUT, "morphe_settings_search_bar");
+        private static int resolveSearchBarLayoutId(Activity activity) {
+            int id = ResourceUtils.getIdentifier(activity, ResourceType.LAYOUT, "morphe_settings_search_bar");
+            if (id == 0) {
+                id = ResourceUtils.getIdentifier(ResourceType.LAYOUT, "morphe_settings_search_bar");
+            }
+            return id;
+        }
 
         private static WeakReference<RedditSearchViewController> currentSearchViewController =
                 new WeakReference<>(null);
@@ -733,8 +738,15 @@ public class RedditActivityHook {
             Toolbar toolbar = RedditSettingsStyle.createToolbar(activity, getSettingLabel(), this::closeSettings);
             toolbarParent.addView(toolbar);
 
-            FrameLayout searchContainer = (FrameLayout) inflater.inflate(
-                    LAYOUT_MORPHE_SETTINGS_SEARCH_BAR, toolbarParent, false);
+            int searchBarLayoutId = resolveSearchBarLayoutId(activity);
+            FrameLayout searchContainer;
+            if (searchBarLayoutId != 0) {
+                searchContainer = (FrameLayout) inflater.inflate(
+                        searchBarLayoutId, toolbarParent, false);
+            } else {
+                searchContainer = new FrameLayout(activity);
+                searchContainer.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
+            }
             toolbarParent.addView(searchContainer);
             linearLayout.addView(toolbarParent);
 

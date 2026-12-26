@@ -69,8 +69,14 @@ public final class ToolbarButtons {
     }
 
     public static Drawable getToolbarIconDrawable(String iconName, String iconBoldName) {
-        Drawable icon = ResourceUtils.getDrawableOrThrow(
-                Utils.appIsUsingBoldIcons() ? iconBoldName : iconName);
+        String key = Utils.appIsUsingBoldIcons() ? iconBoldName : iconName;
+        Drawable icon = ResourceUtils.getDrawable(key);
+        if (icon == null) {
+            icon = ResourceUtils.getDrawable(iconName);
+        }
+        if (icon == null) {
+            return new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT);
+        }
 
         // Mutate, otherwise every user of the same drawable is colored as well.
         Drawable mutated = icon.mutate();

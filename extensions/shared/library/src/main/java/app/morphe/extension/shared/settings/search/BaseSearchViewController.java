@@ -161,11 +161,11 @@ public abstract class BaseSearchViewController {
 
     protected static final int MAX_SEARCH_RESULTS = 50; // Maximum number of search results displayed.
 
-    protected static final int ID_MORPHE_SEARCH_VIEW = ResourceUtils.getIdentifierOrThrow(
+    protected static final int ID_MORPHE_SEARCH_VIEW = ResourceUtils.getIdentifier(
             ResourceType.ID, "morphe_search_view");
-    protected static final int ID_MORPHE_SEARCH_VIEW_CONTAINER = ResourceUtils.getIdentifierOrThrow(
+    protected static final int ID_MORPHE_SEARCH_VIEW_CONTAINER = ResourceUtils.getIdentifier(
             ResourceType.ID, "morphe_search_view_container");
-    private static final int LAYOUT_MORPHE_SETTINGS_SEARCH_BAR = ResourceUtils.getIdentifierOrThrow(
+    private static final int LAYOUT_MORPHE_SETTINGS_SEARCH_BAR = ResourceUtils.getIdentifier(
             ResourceType.LAYOUT, "morphe_settings_search_bar");
 
     /**

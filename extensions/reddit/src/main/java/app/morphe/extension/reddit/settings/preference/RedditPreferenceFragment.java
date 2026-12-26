@@ -80,14 +80,14 @@ public class RedditPreferenceFragment extends AbstractPreferenceFragment
         }
 
         // Custom categories reference app specific Settings class.
-        new AdsPreferenceCategory(context, preferenceScreen);
-        new FeedPreferenceCategory(context, preferenceScreen);
-        new PostsPreferenceCategory(context, preferenceScreen);
-        new CommentsPreferenceCategory(context, preferenceScreen);
-        new MediaPreferenceCategory(context, preferenceScreen);
-        new NavigationBarPreferenceCategory(context, preferenceScreen);
-        new GeneralPreferenceCategory(context, preferenceScreen);
-        new MiscellaneousPreferenceCategory(context, preferenceScreen);
+        try { new AdsPreferenceCategory(context, preferenceScreen); } catch (Throwable t) { Logger.printException(() -> "AdsPreferenceCategory failed", t); }
+        try { new FeedPreferenceCategory(context, preferenceScreen); } catch (Throwable t) { Logger.printException(() -> "FeedPreferenceCategory failed", t); }
+        try { new PostsPreferenceCategory(context, preferenceScreen); } catch (Throwable t) { Logger.printException(() -> "PostsPreferenceCategory failed", t); }
+        try { new CommentsPreferenceCategory(context, preferenceScreen); } catch (Throwable t) { Logger.printException(() -> "CommentsPreferenceCategory failed", t); }
+        try { new MediaPreferenceCategory(context, preferenceScreen); } catch (Throwable t) { Logger.printException(() -> "MediaPreferenceCategory failed", t); }
+        try { new NavigationBarPreferenceCategory(context, preferenceScreen); } catch (Throwable t) { Logger.printException(() -> "NavigationBarPreferenceCategory failed", t); }
+        try { new GeneralPreferenceCategory(context, preferenceScreen); } catch (Throwable t) { Logger.printException(() -> "GeneralPreferenceCategory failed", t); }
+        try { new MiscellaneousPreferenceCategory(context, preferenceScreen); } catch (Throwable t) { Logger.printException(() -> "MiscellaneousPreferenceCategory failed", t); }
 
         if (RedditSettingsStyle.isModernStyle()) {
             addSubPageToolbars(preferenceScreen);
