@@ -433,6 +433,12 @@ public class Settings extends SharedYouTubeSettings {
     public static final EnumSetting<AnimationsMode> FORCE_ANIMATIONS = new EnumSetting<>("morphe_force_animations", AnimationsMode.DEFAULT);
     public static final BooleanSetting ANIMATE_SEARCH_CURSOR = new BooleanSetting("morphe_animate_search_cursor", TRUE, new AnimateSearchCursorAvailability());
     public static final BooleanSetting UNGROUP_NOTIFICATIONS = new BooleanSetting("morphe_ungroup_notifications", FALSE);
+    public static final BooleanSetting LIVE_STREAM_CALENDAR = new BooleanSetting("morphe_live_stream_calendar", FALSE);
+    /**
+     * Id of the calendar the user picked last, which only exists on this device.
+     */
+    public static final LongSetting LIVE_STREAM_CALENDAR_ID = new LongSetting("morphe_live_stream_calendar_id", -1L, false, ImportExport.EXCLUDE);
+    public static final BooleanSetting LIVE_STREAM_CALENDAR_ACCESS_DENIED = new BooleanSetting("morphe_live_stream_calendar_access_denied", FALSE, false, ImportExport.EXCLUDE);
     public static final BooleanSetting CHANNEL_SEARCH = new BooleanSetting("morphe_channel_search", TRUE);
     public static final BooleanSetting PLAYLIST_SEARCH = new BooleanSetting("morphe_playlist_search", TRUE);
     public static final BooleanSetting SAVE_TO_PLAYLIST_SEARCH = new BooleanSetting("morphe_save_to_playlist_search", TRUE);
@@ -1079,6 +1085,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final FloatSetting SHORTS_PLAYBACK_SPEED_DEFAULT = new FloatSetting("morphe_shorts_playback_speed_default", -2.0f);
     public static final BooleanSetting SHORTS_REMEMBER_PLAYBACK_SPEED = new BooleanSetting("morphe_shorts_remember_playback_speed", FALSE);
     public static final BooleanSetting SHORTS_PLAYBACK_SPEED_FLYOUT_BUTTON = new BooleanSetting("morphe_shorts_playback_speed_flyout_button", TRUE);
+    public static final BooleanSetting SHORTS_SPEED_LOCK = new BooleanSetting("morphe_shorts_speed_lock", FALSE, true);
     public static final BooleanSetting HIDE_SHORTS_FLYOUT_AUDIO_TRACK = new BooleanSetting("morphe_hide_shorts_flyout_audio_track", FALSE, new HideAudioTrackFlyoutMenuAvailability());
     public static final BooleanSetting HIDE_SHORTS_FLYOUT_CAPTIONS = new BooleanSetting("morphe_hide_shorts_flyout_captions", FALSE);
     public static final BooleanSetting HIDE_SHORTS_CHANNEL = new BooleanSetting("morphe_hide_shorts_channel", FALSE);
