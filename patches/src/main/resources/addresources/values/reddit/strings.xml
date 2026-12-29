@@ -124,6 +124,19 @@ Second \"item\" text"</string>
     <string name="morphe_change_start_page_entry_default">Home (default)</string>
     <string name="morphe_change_start_page_custom_feed">Custom feed…</string>
 
+    <!-- layout.blockedcomments.showBlockedCommentsPatch -->
+    <string name="morphe_show_blocked_comments_title">Show comments from users who blocked you</string>
+    <string name="morphe_show_blocked_comments_summary">Comments that look deleted are looked up on reddit.com without your login. You still cannot reply to users who blocked you</string>
+    <string name="morphe_show_blocked_comments_on_tap_title">Load hidden comments only when tapped</string>
+    <string name="morphe_show_blocked_comments_on_tap_summary">Posts open faster. A button is shown in place of each comment that can be a hidden comment</string>
+    <string name="morphe_show_blocked_comments_label">u/%s - Blocked you</string>
+    <string name="morphe_show_blocked_comments_button">Show hidden comment</string>
+    <string name="morphe_show_blocked_comments_loading">Loading hidden comment</string>
+    <string name="morphe_show_blocked_comments_dialog_title">Hidden comment</string>
+    <string name="morphe_show_blocked_comments_refresh">Refresh the post to see it in place</string>
+    <string name="morphe_show_blocked_comments_not_found">Not found without your login either. The comment was deleted, or could not be matched</string>
+    <string name="morphe_show_blocked_comments_failed">Could not load the comment. Try again later</string>
+
     <!-- layout.bottombar.disableBottomBarAutoHidePatch -->
     <string name="morphe_disable_bottom_bar_auto_hide_title">Keep bar visible while scrolling</string>
     <string name="morphe_disable_bottom_bar_auto_hide_summary">Keeps the bottom navigation bar visible while scrolling</string>
@@ -509,6 +522,12 @@ Second \"item\" text"</string>
     <!-- layout.profile.searchHiddenProfilesPatch -->
     <string name="morphe_search_hidden_profiles_title">Search hidden profiles</string>
     <string name="morphe_search_hidden_profiles_summary">Makes the profile search find the posts of profiles that hide their posts or comments</string>
+
+    <!-- layout.profile.hidden.showHiddenProfileActivityPatch -->
+    <string name="morphe_show_hidden_profile_activity_title">Show hidden profile activity</string>
+    <string name="morphe_show_hidden_profile_activity_summary">Shows the posts and comments of profiles that hide them, using Reddit search. Some may be missing</string>
+    <string name="morphe_show_hidden_profile_notice_title">Show hidden profile notice</string>
+    <string name="morphe_show_hidden_profile_notice_summary">Keeps Reddit\'s notice above the posts and comments of a hidden profile</string>
 
     <!-- layout.relatedposts.hideRelatedPostsSectionPatch -->
     <string name="morphe_hide_related_posts_section_title">Hide \'Related Posts\' section</string>

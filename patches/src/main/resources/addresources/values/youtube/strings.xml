@@ -68,6 +68,9 @@ Second \"item\" text"</string>
     <string name="morphe_cast_ad_free_codecs_entry_vp9">H.264 and VP9</string>
     <string name="morphe_cast_ad_free_codecs_entry_av1">H.264, VP9 and AV1</string>
     <string name="morphe_cast_ad_free_failed">Could not cast to %s</string>
+    <string name="morphe_cast_ad_free_min_quality_title">Minimum cast quality</string>
+    <string name="morphe_cast_ad_free_min_quality_summary">Uses this quality or higher when available. Higher settings may cause buffering</string>
+    <string name="morphe_cast_ad_free_min_quality_entry_none">No minimum</string>
     <string name="morphe_cast_ad_free_no_streams">This video cannot be cast without ads. Live streams are not supported</string>
     <string name="morphe_cast_ad_free_notification_channel">Cast without ads</string>
     <string name="morphe_cast_ad_free_pause">Pause</string>
@@ -75,6 +78,8 @@ Second \"item\" text"</string>
     <string name="morphe_cast_ad_free_preparing">Preparing video for %s</string>
     <string name="morphe_cast_ad_free_quality_title">Video quality</string>
     <string name="morphe_cast_ad_free_quality_summary">Highest quality sent to the Cast device. It plays lower qualities when the network is slow</string>
+    <string name="morphe_cast_ad_free_read_ahead_title">Prebuffer while casting</string>
+    <string name="morphe_cast_ad_free_read_ahead_summary">Loads up to 20 seconds ahead, to reduce quality drops on connections with high latency. Seeking may use extra data</string>
     <string name="morphe_cast_ad_free_stop">Stop casting</string>
     <string name="morphe_disable_tv_autoconnect_title">Disable automatic TV connection</string>
     <string name="morphe_disable_tv_autoconnect_summary">The app does not connect by itself to a TV that plays a video with the same account, and does not open the remote of the TV</string>
@@ -1403,6 +1408,10 @@ Changes include:
     <!-- layout.feedviews.glassThumbnailBadgesPatch -->
     <string name="morphe_feed_glass_badges_title">Glass thumbnail badges</string>
     <string name="morphe_feed_glass_badges_summary">The badges on the thumbnails of feed videos, such as the duration, the view count, the like count and the Watch later button, are drawn as frosted glass. Requires Android 12 or later</string>
+
+    <!-- layout.feedviews.shortsDurationPatch -->
+    <string name="morphe_feed_shorts_duration_title">Show duration on Shorts thumbnails</string>
+    <string name="morphe_feed_shorts_duration_summary">The duration of Shorts is shown on their thumbnails in the feeds. If YouTube does not include it in the feed, it is fetched for each Short shown on the screen</string>
 
     <!-- layout.flyout.addToQueuePatch -->
     <string name="morphe_local_queue_empty">Nothing queued</string>
