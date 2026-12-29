@@ -265,6 +265,8 @@ Export folder: %s"</string>
     <string name="morphe_hold_gesture_press_to_swipe_dialog_title">Press to swipe is on</string>
     <string name="morphe_hold_gesture_press_to_swipe_dialog_turn_off">Turn off press to swipe</string>
     <string name="morphe_hold_gesture_screen_unlock">Tap to unlock</string>
+    <string name="morphe_hold_gesture_slide_to_seek_summary">Not used while slide to seek is on</string>
+    <string name="morphe_hold_gesture_slide_to_seek_toast">Hold gesture is not used while slide to seek is on</string>
     <string name="morphe_hold_gesture_speed_max_title">Fastest speed</string>
     <string name="morphe_hold_gesture_speed_max_summary">The fastest speed a drag can reach (up to 8)</string>
     <string name="morphe_hold_gesture_speed_min_title">Slowest speed</string>
@@ -917,7 +919,7 @@ To access Settings, enable the Settings button via:
     <string name="morphe_glass_player_control_buttons_title">Glass player controls background</string>
     <string name="morphe_glass_player_control_buttons_summary">Draws the background of the player controls as frosted glass. Choose below where to use it. Requires Android 12 or later</string>
     <string name="morphe_glass_player_controls_player_buttons_title">Player buttons</string>
-    <string name="morphe_glass_player_controls_player_buttons_summary">Draws the player buttons and the video time as glass</string>
+    <string name="morphe_glass_player_controls_player_buttons_summary">Draws the player buttons, the video time and the texts of the seekbar thumbnails as glass</string>
     <string name="morphe_glass_player_controls_miniplayer_buttons_title">Miniplayer buttons</string>
     <string name="morphe_glass_player_controls_miniplayer_buttons_summary">Draws the buttons of the minimal miniplayer as glass, and allows liquid glass for the buttons of all miniplayers</string>
     <string name="morphe_glass_player_controls_quick_actions_title">Fullscreen quick actions</string>
@@ -2027,7 +2029,7 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_liquid_glass_menus_title">Menus and popups</string>
     <string name="morphe_liquid_glass_miniplayer_summary">Applies liquid glass to the glass minimal miniplayer</string>
     <string name="morphe_liquid_glass_navigation_bar_summary">Applies liquid glass to the glass navigation bar</string>
-    <string name="morphe_liquid_glass_player_buttons_summary">Applies liquid glass to the player buttons and the video time</string>
+    <string name="morphe_liquid_glass_player_buttons_summary">Applies liquid glass to the player buttons, the video time and the texts of the seekbar thumbnails</string>
     <string name="morphe_liquid_glass_miniplayer_buttons_summary">Applies liquid glass to the miniplayer buttons</string>
     <string name="morphe_liquid_glass_quick_actions_summary">Applies liquid glass to the fullscreen quick actions</string>
     <string name="morphe_liquid_glass_skip_buttons_summary">Applies liquid glass to the SponsorBlock skip buttons</string>
@@ -2224,8 +2226,12 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_fullscreen_video_alignment_entry_top">Top</string>
     <string name="morphe_fullscreen_video_alignment_entry_center">Center</string>
     <string name="morphe_fullscreen_video_alignment_entry_bottom">Bottom</string>
+    <string name="morphe_fullscreen_video_alignment_entry_automatic">Automatic (avoid camera)</string>
+    <string name="morphe_fullscreen_video_alignment_offset_title">Optional 16:9 offset</string>
+    <string name="morphe_fullscreen_video_alignment_offset_summary">Leave at 0 unless the camera still covers the video. Moves 16:9 videos by this many pixels in landscape, and videos with other aspect ratios to match. Use a negative number to move them the other way. Has no effect on screens where Android reports the camera cutout</string>
+    <string name="morphe_fullscreen_video_alignment_offset_hint">If the camera covers the video, change \'Optional 16:9 offset\' in Video → Picture</string>
     <string name="morphe_fullscreen_video_alignment_button_title">Show video alignment button</string>
-    <string name="morphe_fullscreen_video_alignment_button_summary">Tap to cycle Top, Center, and Bottom in fullscreen</string>
+    <string name="morphe_fullscreen_video_alignment_button_summary">Tap to cycle Top, Center, Bottom, and Automatic in fullscreen</string>
     <string name="morphe_fullscreen_video_scale_title">Fullscreen video scale</string>
     <string name="morphe_fullscreen_video_scale_ai_hint">Zoom or crop to remove the black bars and fill the whole screen</string>
     <string name="morphe_fullscreen_video_scale_entry_default">Default</string>
@@ -2421,6 +2427,13 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_hide_status_bar_mode_entry_always">Always</string>
     <string name="morphe_hide_status_bar_avoid_cutout_title">Keep player below display cutout</string>
     <string name="morphe_hide_status_bar_avoid_cutout_summary">Moves the portrait video player below the display cutout when the status bar is hidden, leaving an empty bar at the top. Turn this off to let the video fill the screen behind the cutout</string>
+
+    <!-- layout.topbar.glassTopBarPatch -->
+    <string name="morphe_top_bar_glass_title">Glass top bar</string>
+    <string name="morphe_top_bar_glass_summary">On Home, the videos scroll behind the top bar and the status bar, and are blurred through them like glass. Requires Android 12 or later</string>
+    <string name="morphe_top_bar_glass_opacity_summary">Adjust the transparency level of the glass top bar (0 is transparent, 100 is opaque)</string>
+    <string name="morphe_top_bar_glass_fade_title">Fade out glass top bar</string>
+    <string name="morphe_top_bar_glass_fade_summary">The glass goes on a little below the top bar and fades out there, instead of ending with an edge</string>
 
     <!-- layout.theme.themePatch -->
     <string name="morphe_gradient_loading_screen_title">Enable gradient loading screen</string>
