@@ -1002,6 +1002,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting LIQUID_GLASS_SWIPE_OVERLAY = new BooleanSetting("morphe_liquid_glass_swipe_overlay", TRUE, parentsAll(LIQUID_GLASS, GLASS_PLAYER_CONTROL_BUTTONS, GLASS_PLAYER_CONTROLS_SWIPE_OVERLAY));
     public static final BooleanSetting LIQUID_GLASS_HEATMAP = new BooleanSetting("morphe_liquid_glass_heatmap", TRUE, parentsAll(LIQUID_GLASS, GLASS_PLAYER_CONTROL_BUTTONS, GLASS_PLAYER_CONTROLS_HEATMAP));
     public static final BooleanSetting LIQUID_GLASS_SNACKBAR = new BooleanSetting("morphe_liquid_glass_snackbar", TRUE, parentsAll(LIQUID_GLASS, SNACKBAR_GLASS));
+    public static final BooleanSetting LIQUID_GLASS_TOP_BAR = new BooleanSetting("morphe_liquid_glass_top_bar", TRUE, parentsAll(LIQUID_GLASS, TOP_BAR_GLASS));
     public static final BooleanSetting LIQUID_GLASS_DETACHED_SEARCH = new BooleanSetting("morphe_liquid_glass_detached_search", TRUE, parentsAll(LIQUID_GLASS, NAVIGATION_BAR_GLASS, LIQUID_GLASS_NAVIGATION_BAR));
     public static final BooleanSetting LIQUID_GLASS_HOLD_DRAG_TABS = new BooleanSetting("morphe_liquid_glass_hold_drag_tabs", TRUE, parentsAll(LIQUID_GLASS, NAVIGATION_BAR_GLASS, LIQUID_GLASS_NAVIGATION_BAR));
     public static final BooleanSetting PLAYER_TOP_BUTTONS_BACKGROUND = new BooleanSetting("morphe_player_top_buttons_background", FALSE);
@@ -1217,6 +1218,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SB_USER_IS_VIP = new BooleanSetting("morphe_sb_user_is_vip", FALSE);
     public static final IntegerSetting SB_LOCAL_TIME_SAVED_NUMBER_SEGMENTS = new IntegerSetting("morphe_sb_local_time_saved_number_segments", 0, parent(SB_ENABLED));
     public static final LongSetting SB_LOCAL_TIME_SAVED_MILLISECONDS = new LongSetting("morphe_sb_local_time_saved_milliseconds", 0L, parent(SB_ENABLED));
+    public static final StringSetting SB_UPVOTED_SEGMENTS = new StringSetting("morphe_sb_upvoted_segments", "", false, ImportExport.EXCLUDE);
     public static final StringSetting SB_DOWNVOTED_SEGMENTS = new StringSetting("morphe_sb_downvoted_segments", "", false, ImportExport.EXCLUDE);
     public static final LongSetting SB_LAST_VIP_CHECK = new LongSetting("morphe_sb_last_vip_check", 0L, false, ImportExport.EXCLUDE);
     public static final BooleanSetting SB_HIDE_EXPORT_WARNING = new BooleanSetting("morphe_sb_hide_export_warning", FALSE, false, ImportExport.EXCLUDE);
