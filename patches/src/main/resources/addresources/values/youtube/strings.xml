@@ -441,6 +441,11 @@ Export folder: %s"</string>
     <string name="morphe_on_the_go_panel_title">On-the-go</string>
     <string name="morphe_on_the_go_video_mode">Switch to video mode</string>
 
+    <!-- interaction.openchannel.openChannelFromFeedMenuPatch -->
+    <string name="morphe_feed_menu_open_channel_title">Show Open channel in feed video menu</string>
+    <string name="morphe_feed_menu_open_channel_summary">Adds an Open channel item to the video flyout menu in feeds</string>
+    <string name="morphe_feed_menu_open_channel_item">Open channel</string>
+
     <!-- interaction.pictureinpicture.changePipActionsPatch -->
     <string name="morphe_pip_actions_screen_title">Picture-in-picture actions</string>
     <string name="morphe_pip_actions_screen_summary">Change the buttons shown in picture-in-picture</string>
@@ -3191,6 +3196,8 @@ Tap here to open OpenRouter.ai"</string>
     <string name="morphe_vot_service_google" translatable="false">Google Translate</string>
     <string name="morphe_vot_service_mymemory" translatable="false">MyMemory</string>
     <string name="morphe_vot_service_openrouter" translatable="false">OpenRouter</string>
+    <!-- Language that is spoken in the video. -->
+    <string name="morphe_vot_source_language">Source language</string>
     <string name="morphe_vot_translation_service_title">Translation provider</string>
     <string name="morphe_vot_translation_volume_title">Translation volume</string>
     <string name="morphe_vot_tts_sample">It\'s morphing time!</string>
@@ -3245,6 +3252,10 @@ The live voice only works directly or with a custom server, which also receives 
     <string name="morphe_vot_yandex_sign_in">Sign in</string>
     <string name="morphe_vot_yandex_sign_in_again">Sign in to Yandex again to use the live voice</string>
     <string name="morphe_vot_yandex_sign_in_failed">Could not sign in to Yandex</string>
+    <string name="morphe_vot_yandex_source_language_title">Yandex source language</string>
+    <string name="morphe_vot_yandex_source_language_summary">Language to translate from if a video has several languages. Auto is used for videos without captions in this language</string>
+    <!-- The placeholder is the name of a language, such as English. -->
+    <string name="morphe_vot_yandex_source_language_missing">This video has no captions in the source language (%s), using Auto</string>
     <string name="morphe_vot_yandex_token_title">Enter token</string>
     <string name="morphe_vot_yandex_token_message">"Use this if the sign in page does not work. Paste the Yandex token of Voice Over Translation, such as from its browser extension, or the address of the page that contains the token
 
