@@ -125,6 +125,8 @@ public final class GlassTopBarPatch {
             setBlurEffect();
         }
 
+        private boolean recording;
+
         private void setBlurEffect() {
             if (!blurred) {
                 blur.setRenderEffect(null);
@@ -153,7 +155,8 @@ public final class GlassTopBarPatch {
 
             try {
                 if (canvas.isHardwareAccelerated()
-                        && (GlassBackdrop.isRecording() ? hasLastBlur(bounds) : recordBlur(bounds, pageGlow))) {
+                        && !GlassBackdrop.isRecording()
+                        && recordBlur(bounds, pageGlow)) {
                     canvas.drawRenderNode(blur);
                 } else {
                     drawPage(canvas, bounds, pageGlow);
@@ -186,10 +189,11 @@ public final class GlassTopBarPatch {
         private boolean drawLiquidGlass(Canvas canvas, Rect bounds, @Nullable BiConsumer<Canvas, Rect> pageGlow) {
             View backdrop = backdropRef.get();
             boolean drawn = false;
-            if (backdrop != null && canvas.isHardwareAccelerated() && LiquidGlass.isBending()) {
+            if (backdrop != null && canvas.isHardwareAccelerated() && LiquidGlass.isBending()
+                    && !GlassBackdrop.isRecording()) {
                 try {
                     setBlurred(false);
-                    drawn = (GlassBackdrop.isRecording() ? hasLastBlur(bounds) : recordBlur(bounds, pageGlow))
+                    drawn = recordBlur(bounds, pageGlow)
                             && LiquidGlassNavBar.drawTopBar(backdrop, canvas, bounds.bottom - glassBelowTopBar,
                                     blurBounds, feed -> feed.drawRenderNode(blur));
                 } catch (Exception ex) {
@@ -212,6 +216,7 @@ public final class GlassTopBarPatch {
          * @return If the last blur can be drawn.
          */
         private boolean hasLastBlur(Rect bounds) {
+            if (recording) return false;
             final boolean hasBlur = blur.hasDisplayList();
             if (!hasBlur || blur.getWidth() != bounds.right || blur.getHeight() != bounds.bottom + BLUR_MARGIN) {
                 View backdrop = backdropRef.get();
@@ -228,20 +233,23 @@ public final class GlassTopBarPatch {
             View source = sourceRef.get();
             if (backdrop == null || source == null || !(source.getParent() instanceof View sourceParent)) return false;
 
+            if (recording) return false;
             backdrop.getLocationInWindow(backdropLocation);
             sourceParent.getLocationInWindow(sourceLocation);
 
             blurBounds.set(0, 0, bounds.right, bounds.bottom + BLUR_MARGIN);
             blur.setPosition(blurBounds);
-            RecordingCanvas recording = blur.beginRecording(blurBounds.right, blurBounds.bottom);
+            recording = true;
+            RecordingCanvas recordingCanvas = blur.beginRecording(blurBounds.right, blurBounds.bottom);
             try {
                 // The feed is transparent around its videos, where the feed itself would show through.
-                drawPage(recording, blurBounds, pageGlow);
-                recording.translate(
+                drawPage(recordingCanvas, blurBounds, pageGlow);
+                recordingCanvas.translate(
                         sourceLocation[0] - backdropLocation[0] - sourceParent.getScrollX(),
                         sourceLocation[1] - backdropLocation[1] - sourceParent.getScrollY());
-                GlassBackdrop.drawLive(recording, source, null);
+                GlassBackdrop.drawLive(recordingCanvas, source, null);
             } finally {
+                recording = false;
                 blur.endRecording();
             }
             if (GlassBackdrop.RENEW_BLUR_AFTER_RECORDING) setBlurEffect();

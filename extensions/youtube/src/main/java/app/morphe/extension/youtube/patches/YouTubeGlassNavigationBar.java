@@ -699,9 +699,13 @@ public final class YouTubeGlassNavigationBar {
                             final int contentHeight = buttons.contentHeight();
                             final int capsuleHeight = GlassNavigationBarLayout.getCapsuleHeight(
                                     baseHeight, contentHeight, HEIGHT_PERCENT);
-                            final int shift = (capsuleHeight - contentHeight) / 2 - contentTop;
-                            final int paddingTop = Math.max(0, shift);
-                            capsuleHost.capsuleTop = Math.max(0, -shift);
+                            // Measure contentTop in PivotBar coordinates so paddingTop cannot feed back
+                            // into contentTop and collapse bottom-anchored tab layouts (e.g. YouTube 21.51).
+                            final int contentTopInBar = pivotBar.getPaddingTop() + contentTop;
+                            final int maxPaddingTop = Math.max(0, Math.min(contentTopInBar, capsuleHeight - contentHeight));
+                            final int shift = (capsuleHeight - contentHeight) / 2 - contentTopInBar;
+                            final int paddingTop = Math.max(0, Math.min(shift, maxPaddingTop));
+                            capsuleHost.capsuleTop = Math.max(0, Math.min(-shift, Math.max(0, contentTopInBar - paddingTop)));
                             final int delta = baseHeight > 0 ? capsuleHeight + capsuleHost.capsuleTop - baseHeight : 0;
                             if (delta != heightDelta) {
                                 heightDelta = delta;

@@ -839,7 +839,8 @@ public class RememberVideoQualityPatch {
 
             final String videoId = VideoInformation.getVideoId();
             final int preferredQuality = getDecodableResolution(
-                    videoId.isEmpty() ? null : videoFormatSizes.get(videoId), defaultQuality);
+                    videoId.isEmpty() ? null : videoFormatSizes.get(videoId), defaultQuality,
+                    StreamingDataRequest.playerClientFitsFormatsToDecoders(videoId));
             int targetIndex = -1;
             int targetResolution = -1;
             // Qualities are ordered from largest to smallest, with index 0 being 'Auto'.
