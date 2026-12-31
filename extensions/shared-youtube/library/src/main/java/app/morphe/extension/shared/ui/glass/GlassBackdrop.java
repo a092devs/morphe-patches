@@ -524,17 +524,12 @@ public final class GlassBackdrop {
         final int height = target.getHeight();
         if (width <= 0 || height <= 0) return null;
         if (isRecording()) {
-            // Another backdrop is drawing this view (such as a glass menu blurring the activity).
-            // Reuse the last recorded blur instead of drawing a solid fill, because drawing a dirty
-            // view on a hardware canvas updates its live RenderNode and would make it flicker solid.
-            if (!recording && node.hasDisplayList()
-                    && node.getWidth() == width && node.getHeight() == height) {
-                canvas.drawRenderNode(node);
-            } else {
-                canvas.drawColor(background);
-                if (!recording) {
-                    target.postInvalidateOnAnimation();
-                }
+            // Never draw another RenderNode while a RenderNode recording is active;
+            // mutual backdrop recording (A -> B -> A) causes RenderNode::prepareTreeImpl
+            // stack overflow (SIGILL) in libhwui.so.
+            canvas.drawColor(background);
+            if (!recording) {
+                target.postInvalidateOnAnimation();
             }
             return null;
         }

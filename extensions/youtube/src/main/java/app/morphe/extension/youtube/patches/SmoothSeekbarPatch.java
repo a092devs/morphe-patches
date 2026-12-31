@@ -525,7 +525,8 @@ public final class SmoothSeekbarPatch {
         try {
             if (isEnabled()) {
                 SeekbarProgress progress = seekbars.get(seekbar);
-                if (progress != null && !((ProgressBar) seekbar).patch_isThumbDragged()
+                ProgressBar bar = asProgressBar(seekbar);
+                if (progress != null && bar != null && !bar.patch_isThumbDragged()
                         && SystemClock.uptimeMillis() - progress.transitionStartTime < SEEK_TRANSITION_DURATION_MS) {
                     return progress.drawnThumbX;
                 }

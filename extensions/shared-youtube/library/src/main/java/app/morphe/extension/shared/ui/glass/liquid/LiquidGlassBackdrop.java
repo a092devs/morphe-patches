@@ -125,12 +125,16 @@ final class LiquidGlassBackdrop {
      *
      * @param surfaces Draws in place of the videos behind the target, or null if they are left out.
      */
+    private boolean recording;
+
     void update(View target, @Nullable SurfaceDrawer surfaces) {
+        if (recording || GlassBackdrop.isRecording()) return;
         final int hash = collectViews(target, surfaces);
         try {
             if (node.hasDisplayList() && hash == recordedHash) return;
 
             node.setPosition(-MARGIN, -MARGIN, target.getWidth() + MARGIN, target.getHeight() + MARGIN);
+            recording = true;
             RecordingCanvas canvas = node.beginRecording();
             try {
                 canvas.translate(MARGIN, MARGIN);
@@ -151,6 +155,7 @@ final class LiquidGlassBackdrop {
                 // shown, such as the light of the ambient mode, and that would also clear a color drawn before.
                 canvas.drawColor(ThemeUtils.getAppBackgroundColor(), BlendMode.DST_OVER);
             } finally {
+                recording = false;
                 node.endRecording();
             }
             recordedHash = hash;
@@ -163,6 +168,7 @@ final class LiquidGlassBackdrop {
      * @param canvas A canvas that starts where the target starts.
      */
     void draw(Canvas canvas) {
+        if (recording || GlassBackdrop.isRecording()) return;
         canvas.drawRenderNode(node);
     }
 
