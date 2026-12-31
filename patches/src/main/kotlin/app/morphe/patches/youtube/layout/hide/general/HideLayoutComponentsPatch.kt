@@ -285,6 +285,7 @@ val hideLayoutComponentsPatch = patch(
             ),
             SwitchPreference("morphe_disable_comment_replies_collapse", summary = true),
             SwitchPreference("morphe_sanitize_comments_highlighted_search_links", summary = true),
+            SwitchPreference("morphe_show_comments_menu_reply", summary = true),
             PreferenceScreenPreference(
                 "morphe_live_chat_screen",
                 preferences = setOf(
@@ -725,6 +726,10 @@ val hideLayoutComponentsPatch = patch(
         hookElement("$LAYOUT_COMPONENTS_FILTER->hideChannelCardButtons")
         hookTreeNodeResult("$COMMENTS_FILTER->hideCommentsFilterBarOptions")
 
+        // RenderNext can draw the videos without calling the filter. The videos are hidden before
+        // the Feed card layout patch converts them.
+        hookElement("$LAYOUT_COMPONENTS_FILTER->hideMembersOnlyVideo", beforeOtherHooks = true)
+
         // region hide mix playlists
 
         // The mixes of the card layout have no url of the mix, and are hidden by their element,
@@ -877,6 +882,12 @@ val hideLayoutComponentsPatch = patch(
 
         // endregion
 
+        // region hide Join button below the player
+
+        hookElement("$LAYOUT_COMPONENTS_FILTER->hideWatchPageJoinButton")
+
+        // endregion
+
         // region hide Subscriptions section header buttons
 
         hookElement("$LAYOUT_COMPONENTS_FILTER->hideSubscriptionsHeaderButtons")
@@ -940,6 +951,12 @@ val hideLayoutComponentsPatch = patch(
         // region disable opening the replies page of a comment
 
         hookEntityPayload("$COMMENTS_FILTER->removeRepliesPageCommands")
+
+        // endregion
+
+        // region add Reply to the menu of the comments
+
+        hookEntityPayload("$COMMENTS_FILTER->addReplyToMenu")
 
         // endregion
 

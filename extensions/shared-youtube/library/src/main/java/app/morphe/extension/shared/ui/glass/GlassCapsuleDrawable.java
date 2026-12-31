@@ -19,12 +19,14 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
+import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
@@ -40,6 +42,7 @@ import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.shared.ui.ColorMix;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.TranslucentDrawable;
+import app.morphe.extension.shared.ui.glass.liquid.LiquidGlass;
 
 /**
  * Draws a navigation bar or a miniplayer as a floating, rounded, translucent capsule, shared by the apps.
@@ -104,6 +107,14 @@ public final class GlassCapsuleDrawable extends Drawable {
         }
 
         /**
+         * @return If the views drawn before the capsule are what is seen behind it. If not, such as over a background
+         *         of a parent of the view, liquid glass does not bend it and lets it show through.
+         */
+        default boolean canCopyBackdrop() {
+            return true;
+        }
+
+        /**
          * @return Draws in place of the videos behind the capsule, or null if they are left out.
          */
         @Nullable
@@ -116,6 +127,14 @@ public final class GlassCapsuleDrawable extends Drawable {
          */
         default float getCornerRadius(RectF capsule) {
             return capsule.height() / 2;
+        }
+
+        /**
+         * @return If the shadow around the capsule is drawn. Not if the view is as large as the capsule and is
+         *         clipped, or only the corners of the shadow would show.
+         */
+        default boolean hasShadow() {
+            return true;
         }
 
         /**
@@ -648,7 +667,7 @@ public final class GlassCapsuleDrawable extends Drawable {
             }
 
             // Soft shadow below the capsule.
-            for (int i = SHADOW_LAYERS; i >= 1; i--) {
+            for (int i = host.hasShadow() ? SHADOW_LAYERS : 0; i >= 1; i--) {
                 scratch.set(capsule);
                 scratch.inset(-i * 0.5f * STROKE_WIDTH, -i * 0.5f * STROKE_WIDTH);
                 scratch.offset(0, i * STROKE_WIDTH);
@@ -765,7 +784,7 @@ public final class GlassCapsuleDrawable extends Drawable {
     /**
      * @return The left of the tab in the coordinates of the view, or NaN if the tab is not visible.
      */
-    private float getTabLeft(View tab) {
+    public float getTabLeft(View tab) {
         View root = host.getTabCoordinateRoot();
         return root == null
                 ? GlassNavigationBarLayout.getLeftIn(tab, view)
@@ -775,7 +794,7 @@ public final class GlassCapsuleDrawable extends Drawable {
     /**
      * @return The top of the tab in the coordinates of the view.
      */
-    private int getTabTop(View tab) {
+    public int getTabTop(View tab) {
         View root = host.getTabCoordinateRoot();
         return root == null
                 ? GlassNavigationBarLayout.getTopIn(tab, view)
@@ -880,12 +899,18 @@ public final class GlassCapsuleDrawable extends Drawable {
     /**
      * Touch feedback of a navigation button, drawn inside its selected button indicator. The apps give
      * the buttons an unbounded ripple, which is drawn on the bar, the parent with a background, past the capsule.
+     * <p>
+     * The indicator of liquid glass is a bubble that moves to the touched button, so there the feedback has no edge,
+     * which would look like a second bubble.
      */
     public static final class ButtonRipple extends RippleDrawable {
         private static final int COLOR_DARK = 0x33FFFFFF;
         private static final int COLOR_LIGHT = 0x1F000000;
+        private static final int GLOW_ENTER_MILLISECONDS = 60;
+        private static final int GLOW_EXIT_MILLISECONDS = 200;
 
-        public final boolean dark;
+        private final boolean dark;
+        private final boolean liquid;
         private final IndicatorMask mask;
         /**
          * The indicator when the ripple was made. The mask of a ripple is only drawn again when its size changes.
@@ -895,21 +920,39 @@ public final class GlassCapsuleDrawable extends Drawable {
         private final RectF scratch = new RectF();
 
         public ButtonRipple(View button, ButtonIndicator source, boolean dark) {
-            this(button, source, dark, new IndicatorMask(button, source));
+            this(button, source, dark, LiquidGlass.isActive(), new IndicatorMask(button, source));
         }
 
-        private ButtonRipple(View button, ButtonIndicator source, boolean dark, IndicatorMask mask) {
-            super(ColorStateList.valueOf(dark ? COLOR_DARK : COLOR_LIGHT), null, mask);
+        private ButtonRipple(View button, ButtonIndicator source, boolean dark, boolean liquid, IndicatorMask mask) {
+            super(ColorStateList.valueOf(liquid ? Color.TRANSPARENT : dark ? COLOR_DARK : COLOR_LIGHT),
+                    liquid ? createGlow(button, source, dark ? COLOR_DARK : COLOR_LIGHT) : null, mask);
             this.dark = dark;
+            this.liquid = liquid;
             this.mask = mask;
             radius = source.getButtonIndicator(button, indicator);
         }
 
+        private static Drawable createGlow(View button, ButtonIndicator source, @ColorInt int color) {
+            StateListDrawable glow = new StateListDrawable();
+            glow.setEnterFadeDuration(GLOW_ENTER_MILLISECONDS);
+            glow.setExitFadeDuration(GLOW_EXIT_MILLISECONDS);
+            glow.addState(new int[]{android.R.attr.state_pressed}, new IndicatorGlow(button, source, color));
+            glow.addState(new int[]{android.R.attr.state_focused}, new IndicatorGlow(button, source, color));
+            return glow;
+        }
+
         /**
-         * @return If the ripple has the colors given and the indicator the button has now.
+         * @return If the ripple has the colors given and the glass style used now.
+         */
+        public boolean hasStyle(boolean dark) {
+            return dark == this.dark && liquid == LiquidGlass.isActive();
+        }
+
+        /**
+         * @return If the ripple also has the indicator the button has now.
          */
         public boolean matches(boolean dark) {
-            if (dark != this.dark) return false;
+            if (!hasStyle(dark)) return false;
             final float newRadius = mask.source.getButtonIndicator(mask.button, scratch);
             return Float.compare(newRadius, radius) == 0 && (Float.isNaN(radius) || scratch.equals(indicator));
         }
@@ -955,6 +998,45 @@ public final class GlassCapsuleDrawable extends Drawable {
             }
             indicator.offset(bounds.left, bounds.top);
             canvas.drawRoundRect(indicator, radius, radius, paint);
+        }
+    }
+
+    /**
+     * A light in the middle of the selected button indicator of a button, which fades out to its edge. The mask of a
+     * ripple can not fade out, as it is only used to cut the ripple off.
+     */
+    private static final class IndicatorGlow extends TranslucentDrawable {
+        private final View button;
+        private final ButtonIndicator source;
+        @ColorInt
+        private final int color;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF indicator = new RectF();
+
+        IndicatorGlow(View button, ButtonIndicator source, @ColorInt int color) {
+            this.button = button;
+            this.source = source;
+            this.color = color;
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            if (Float.isNaN(source.getButtonIndicator(button, indicator)) || indicator.isEmpty()) return;
+
+            Rect bounds = getBounds();
+            indicator.offset(bounds.left, bounds.top);
+            final float radius = Math.min(indicator.width(), indicator.height()) / 2;
+            paint.setShader(new RadialGradient(indicator.centerX(), indicator.centerY(), radius,
+                    color, color & 0x00FFFFFF, Shader.TileMode.CLAMP));
+            canvas.drawCircle(indicator.centerX(), indicator.centerY(), radius, paint);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            if (paint.getAlpha() != alpha) {
+                paint.setAlpha(alpha);
+                invalidateSelf();
+            }
         }
     }
 
