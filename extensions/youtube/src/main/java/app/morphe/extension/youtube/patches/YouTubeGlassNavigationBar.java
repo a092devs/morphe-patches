@@ -702,7 +702,7 @@ public final class YouTubeGlassNavigationBar {
                             // Measure contentTop in PivotBar coordinates so paddingTop cannot feed back
                             // into contentTop and collapse bottom-anchored tab layouts (e.g. YouTube 21.51).
                             final int contentTopInBar = pivotBar.getPaddingTop() + contentTop;
-                            final int maxPaddingTop = Math.max(0, Math.min(contentTopInBar, capsuleHeight - contentHeight));
+                            final int maxPaddingTop = Math.max(0, capsuleHeight - contentHeight);
                             final int shift = (capsuleHeight - contentHeight) / 2 - contentTopInBar;
                             final int paddingTop = Math.max(0, Math.min(shift, maxPaddingTop));
                             capsuleHost.capsuleTop = Math.max(0, Math.min(-shift, Math.max(0, contentTopInBar - paddingTop)));
