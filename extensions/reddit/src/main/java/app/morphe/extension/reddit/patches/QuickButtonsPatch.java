@@ -83,6 +83,11 @@ public final class QuickButtonsPatch {
             this.menuLabelNames = menuLabelNames;
         }
 
+        @Nullable
+        String getIconName() {
+            return iconName;
+        }
+
         private boolean isPostMenuAction() {
             return menuLabelNames.length > 0;
         }
@@ -178,6 +183,12 @@ public final class QuickButtonsPatch {
         void patch_close();
 
         boolean patch_isClosed();
+    }
+
+    /** Before 2026.42.0 Reddit requests media access through the share sheet. */
+    public interface LegacyDownloadSheet {
+        /** Returns true if access is already granted. */
+        boolean patch_requestDownloadPermission();
     }
 
     /**
@@ -318,6 +329,7 @@ public final class QuickButtonsPatch {
          */
         private WeakReference<ShareSheet> sheetRef = new WeakReference<>(null);
         private boolean actionStarted;
+        private boolean permissionRequested;
 
         ShareSheetClick(QuickButton button, @Nullable String postId) {
             this.button = button;
@@ -355,9 +367,10 @@ public final class QuickButtonsPatch {
 
     /**
      * Event handlers of the share sheets that were opened, with the click that opened the share sheet
-     * or null if it was not opened by a quick button. Only used on the main thread.
+     * or null if it was not opened by a quick button. The screen init event can run on another thread.
      */
-    private static final Map<Object, ShareSheetClick> shareSheetClicks = new WeakHashMap<>();
+    private static final Map<Object, ShareSheetClick> shareSheetClicks =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     private static final PendingAction<FeedMenuRequest> pendingFeedMenuAction = new PendingAction<>();
     private static final PendingAction<QuickButton> pendingPostDetailAction = new PendingAction<>();
@@ -479,6 +492,38 @@ public final class QuickButtonsPatch {
             Logger.printException(() -> "getButton failure", ex);
             return stock;
         }
+    }
+
+    /**
+     * @param hasRepost If the Repost button is not removed by {@link HidePostButtonsPatch}.
+     * @param hasShare  If the Share button is not removed by {@link HidePostButtonsPatch}.
+     * @return The button that the current settings show in place of the Repost button.
+     */
+    static QuickButton getShownFirstButton(boolean hasRepost, boolean hasShare) {
+        return getShownButton(isPatchIncluded() ? Settings.QUICK_BUTTON_1.get() : QuickButton.REPOST,
+                hasRepost ? QuickButton.REPOST : QuickButton.NONE, hasRepost, hasShare);
+    }
+
+    /**
+     * @return The button that the current settings show in place of the Share button.
+     * @see #getShownFirstButton(boolean, boolean)
+     */
+    static QuickButton getShownSecondButton(boolean hasRepost, boolean hasShare) {
+        return getShownButton(isPatchIncluded() ? Settings.QUICK_BUTTON_2.get() : QuickButton.SHARE,
+                hasShare ? QuickButton.SHARE : QuickButton.NONE, hasRepost, hasShare);
+    }
+
+    /**
+     * Same choice as {@link #getButton}, for a post in a feed.
+     */
+    static QuickButton getShownButton(QuickButton button, QuickButton stock, boolean hasRepost, boolean hasShare) {
+        return switch (button) {
+            case NONE -> QuickButton.NONE;
+            case REPOST -> hasRepost ? QuickButton.REPOST : QuickButton.NONE;
+            case SHARE -> hasShare ? QuickButton.SHARE : QuickButton.NONE;
+            // Post menu actions run from the click of either button, and the others need the share sheet.
+            default -> hasShare || (hasRepost && button.isPostMenuAction()) ? button : stock;
+        };
     }
 
     /**
@@ -627,6 +672,9 @@ public final class QuickButtonsPatch {
             pendingShareSheetClicks.add(click);
 
             Utils.runOnMainThreadDelayed(() -> {
+                if (click.permissionRequested) {
+                    return;
+                }
                 ShareSheet sheet = click.sheetRef.get();
                 if (pendingShareSheetClicks.remove(click) || (sheet != null && !sheet.patch_isClosed())) {
                     Logger.printDebug(() -> "Share sheet did not run: " + button);
@@ -658,6 +706,10 @@ public final class QuickButtonsPatch {
      */
     public static boolean useNewShareSheet(boolean original) {
         return original || !pendingShareSheetClicks.isEmpty();
+    }
+
+    static boolean isQuickButtonShareSheet(Object eventHandler) {
+        return isPatchIncluded() && isEnabled() && shareSheetClicks.get(eventHandler) != null;
     }
 
     /**
@@ -702,6 +754,20 @@ public final class QuickButtonsPatch {
         Utils.runOnMainThreadNowOrLater(() -> runShareSheetAction(loader));
     }
 
+    public static boolean isQuickDownloadPermissionRequest(ShareSheet sheet) {
+        if (!isEnabled()) {
+            return false;
+        }
+
+        try {
+            ShareSheetClick click = shareSheetClicks.get(sheet.patch_getViewModel().patch_getEventHandler());
+            return click != null && click.permissionRequested;
+        } catch (Exception ex) {
+            Logger.printException(() -> "isQuickDownloadPermissionRequest failure", ex);
+            return false;
+        }
+    }
+
     private static void runShareSheetAction(ShareSheetLinkLoader loader) {
         ShareSheetClick click = null;
         try {
@@ -721,6 +787,11 @@ public final class QuickButtonsPatch {
             handler.patch_useSessionScope();
 
             if (click.button == QuickButton.DOWNLOAD) {
+                if (sheet instanceof LegacyDownloadSheet legacy && !legacy.patch_requestDownloadPermission()) {
+                    // Reddit resumes the download and closes the sheet after permission is granted.
+                    click.permissionRequested = true;
+                    return;
+                }
                 Object block = handler.patch_newDownloadMedia();
                 if (handler instanceof DownloadAllFromGalleryPatch.ShareActionHandler galleryHandler) {
                     // Galleries then get the dialog to download every item.

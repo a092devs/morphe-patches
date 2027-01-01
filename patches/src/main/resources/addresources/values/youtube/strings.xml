@@ -80,6 +80,8 @@ Second \"item\" text"</string>
     <string name="morphe_cast_ad_free_quality_summary">Highest quality sent to the Cast device. It plays lower qualities when the network is slow</string>
     <string name="morphe_cast_ad_free_read_ahead_title">Prebuffer while casting</string>
     <string name="morphe_cast_ad_free_read_ahead_summary">Loads up to 20 seconds ahead, to reduce quality drops on connections with high latency. Seeking may use extra data</string>
+    <string name="morphe_cast_ad_free_speakers_title">Show speakers in the Cast menu</string>
+    <string name="morphe_cast_ad_free_speakers_summary">Also lists Cast speakers, stereo pairs and speaker groups. Choosing one plays only the audio of the video</string>
     <string name="morphe_cast_ad_free_stop">Stop casting</string>
     <string name="morphe_disable_tv_autoconnect_title">Disable automatic TV connection</string>
     <string name="morphe_disable_tv_autoconnect_summary">The app does not connect by itself to a TV that plays a video with the same account, and does not open the remote of the TV</string>
@@ -232,6 +234,10 @@ Export folder: %s"</string>
     <string name="morphe_feed_long_press_menu_summary">Tapping and holding anywhere on a feed video opens its menu</string>
     <string name="morphe_feed_watch_later_button_title">Show Watch later button on thumbnails</string>
     <string name="morphe_feed_watch_later_button_summary">A Watch later button is shown on the thumbnails of feed videos, with a check mark if the video is saved. Tapping it saves or removes the video, and tapping and holding it opens Save to playlist</string>
+
+    <!-- interaction.flyoutorder.feedFlyoutOrderPatch -->
+    <string name="morphe_feed_flyout_order_title">Feed video menu order</string>
+    <string name="morphe_feed_flyout_order_summary">Drag the items to change their order in the video flyout menu in feeds</string>
 
     <!-- interaction.hapticfeedback.disableHapticFeedbackPatch -->
     <string name="morphe_disable_haptic_feedback_title">Haptic feedback</string>

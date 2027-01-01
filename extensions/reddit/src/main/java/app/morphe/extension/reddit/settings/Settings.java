@@ -24,9 +24,11 @@ import java.util.List;
 import app.morphe.extension.reddit.patches.AutoCaptionsPatch;
 import app.morphe.extension.reddit.patches.AutoCaptionsPatch.CaptionEngineType;
 import app.morphe.extension.reddit.patches.AutoModeratorCommentsPatch.AutoModeratorComments;
+import app.morphe.extension.reddit.patches.AvatarShapePatch.AvatarShape;
 import app.morphe.extension.reddit.patches.CollapseAllCommentsPatch.CollapseAllScope;
 import app.morphe.extension.reddit.patches.ColorizeCommentIndentLinesPatch.CommentLinePalette;
 import app.morphe.extension.reddit.patches.ContentTypeFilterPatch.ContentType;
+import app.morphe.extension.reddit.patches.CornerStylePatch.CornerStyle;
 import app.morphe.extension.reddit.patches.CustomizeSearchBarPatch.SearchBarHeight;
 import app.morphe.extension.reddit.patches.CustomizeSearchBarPatch.SearchBarOutline;
 import app.morphe.extension.reddit.patches.FeedAutoScrollPatch.ScrollSpeed;
@@ -57,6 +59,8 @@ import app.morphe.extension.reddit.patches.ThemePatch.MaterialYouStrengthAvailab
 import app.morphe.extension.reddit.patches.ThemePatch.ThemeAccent;
 import app.morphe.extension.reddit.patches.ThemePatch.ThemeBackground;
 import app.morphe.extension.reddit.patches.ThemePatch.ThemeStrength;
+import app.morphe.extension.reddit.patches.ThemePatch.UpvoteAvailability;
+import app.morphe.extension.reddit.patches.TitleStylePatch.TitleStyle;
 import app.morphe.extension.reddit.patches.VideoPlaybackSpeedPatch.PlaybackSpeedControls;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.BooleanSetting;
@@ -126,6 +130,9 @@ public class Settings extends BaseSettings {
     public static final IntegerSetting FEED_CARDS_STACK_BLUR_AMOUNT = new IntegerSetting("morphe_feed_cards_stack_blur_amount", 0, true, parentsAll(parent(FEED_CARDS), parent(FEED_CARDS_STACKED)));
     public static final EnumSetting<PostCardStyle> POST_CARD_STYLE = new EnumSetting<>("morphe_post_card_style", PostCardStyle.REDDIT, true);
     public static final EnumSetting<PostCardButtons> POST_CARD_BUTTONS = new EnumSetting<>("morphe_post_card_buttons", PostCardButtons.FROSTED, true, new ButtonsAvailability());
+    public static final EnumSetting<CornerStyle> CORNER_STYLE = new EnumSetting<>("morphe_corner_style", CornerStyle.REDDIT, true);
+    public static final EnumSetting<AvatarShape> AVATAR_SHAPE = new EnumSetting<>("morphe_avatar_shape", AvatarShape.REDDIT, true);
+    public static final EnumSetting<TitleStyle> TITLE_STYLE = new EnumSetting<>("morphe_title_style", TitleStyle.REDDIT, true);
     public static final BooleanSetting FEED_FOLLOWS_SWIPE = new BooleanSetting("morphe_feed_follows_swipe", TRUE);
     public static final FloatSetting FEED_MEDIA_MAX_HEIGHT = new FloatSetting("morphe_feed_media_max_height", 1.33f);
     public static final BooleanSetting FINER_TEXT_SIZE = new BooleanSetting("morphe_finer_text_size", FALSE, true);
@@ -149,6 +156,7 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_FEED_POST_USER_AVATAR = new BooleanSetting("morphe_hide_feed_post_user_avatar", FALSE, true);
     public static final BooleanSetting HIDE_FEED_POST_USERNAME = new BooleanSetting("morphe_hide_feed_post_username", FALSE, true);
     public static final BooleanSetting HIDE_FOLLOWING_TAB = new BooleanSetting("morphe_hide_following_tab", FALSE, true, parentNot(DISABLE_MODERN_HOME));
+    public static final BooleanSetting HIDE_FOR_YOU_SEARCH_SUGGESTIONS = new BooleanSetting("morphe_hide_for_you_search_suggestions", FALSE, true);
     public static final BooleanSetting HIDE_FOR_YOU_TAB = new BooleanSetting("morphe_hide_for_you_tab", FALSE, true, parentNot(DISABLE_MODERN_HOME));
     public static final BooleanSetting HIDE_IN_APP_TOASTS = new BooleanSetting("morphe_hide_in_app_toasts", FALSE);
     public static final BooleanSetting HIDE_INTERACTIVE_POSTS = new BooleanSetting("morphe_hide_interactive_posts", FALSE, true);
@@ -226,6 +234,7 @@ public class Settings extends BaseSettings {
     public static final StringSetting THEME_LIGHT_SECONDARY_COLOR = new StringSetting("morphe_theme_light_secondary_color", "#E4DCCB", true, new CustomColorAvailability(THEME_LIGHT_SECONDARY));
     public static final EnumSetting<ThemeStrength> THEME_MATERIAL_YOU_STRENGTH = new EnumSetting<>("morphe_theme_material_you_strength", ThemeStrength.MEDIUM, true, new MaterialYouStrengthAvailability(THEME_DARK, THEME_DARK_CANVAS, THEME_DARK_SECONDARY, THEME_LIGHT, THEME_LIGHT_CANVAS, THEME_LIGHT_SECONDARY));
     public static final BooleanSetting THEME_LOGO = new BooleanSetting("morphe_theme_logo", FALSE, true);
+    public static final BooleanSetting THEME_UPVOTE = new BooleanSetting("morphe_theme_upvote", FALSE, true, new UpvoteAvailability(THEME_ACCENT));
     public static final BooleanSetting VIDEO_BACKGROUND_PLAYBACK = new BooleanSetting("morphe_video_background_playback", FALSE);
     public static final BooleanSetting VIDEO_PIP = new BooleanSetting("morphe_video_pip", FALSE);
     public static final BooleanSetting VIDEO_PIP_SKIP_NSFW = new BooleanSetting("morphe_video_pip_skip_nsfw", FALSE, parentsAny(VIDEO_PIP, VIDEO_BACKGROUND_PLAYBACK));
