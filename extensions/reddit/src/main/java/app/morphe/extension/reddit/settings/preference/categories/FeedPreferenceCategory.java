@@ -11,28 +11,23 @@ import android.content.Context;
 import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
 
-import app.morphe.extension.reddit.patches.CustomizeSearchBarPatch;
-import app.morphe.extension.reddit.patches.CustomizeSearchBarPatch.SearchBarOutline;
 import app.morphe.extension.reddit.patches.DisableHomeFeedAutoRefreshPatch;
 import app.morphe.extension.reddit.patches.DisableModernHomePatch;
 import app.morphe.extension.reddit.patches.DisableRefreshOnBackPatch;
 import app.morphe.extension.reddit.patches.FeedAutoScrollPatch;
 import app.morphe.extension.reddit.patches.FeedFollowSwipePatch;
 import app.morphe.extension.reddit.patches.HideAnswersPreviewPatch;
-import app.morphe.extension.reddit.patches.HideAskButtonPatch;
 import app.morphe.extension.reddit.patches.HideCommunitiesShelfPatch;
 import app.morphe.extension.reddit.patches.HideCommunityHighlightsPatch;
+import app.morphe.extension.reddit.patches.HideFeedSectionsPatch;
 import app.morphe.extension.reddit.patches.HideHomeTabsPatch;
 import app.morphe.extension.reddit.patches.HidePinnedPostsPatch;
-import app.morphe.extension.reddit.patches.HideSearchBarLogoPatch;
 import app.morphe.extension.reddit.patches.HideSearchSectionsPatch;
 import app.morphe.extension.reddit.patches.HideTrendingShelvesPatch;
-import app.morphe.extension.reddit.patches.HideVideosForYouShelfPatch;
 import app.morphe.extension.reddit.patches.HomeFeedTabsPatch;
 import app.morphe.extension.reddit.patches.KeepFeedPositionPatch;
 import app.morphe.extension.reddit.patches.SavedHomeTabPatch;
 import app.morphe.extension.reddit.patches.SnapFeedScrollPatch;
-import app.morphe.extension.reddit.patches.ThemePatch;
 import app.morphe.extension.reddit.patches.TopBarPreview;
 import app.morphe.extension.reddit.patches.TopBarPreview.Scene;
 import app.morphe.extension.reddit.settings.Settings;
@@ -59,12 +54,9 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                 SnapFeedScrollPatch.isPatchIncluded() ||
                 HideCommunitiesShelfPatch.isPatchIncluded() ||
                 HideTrendingShelvesPatch.isPatchIncluded() ||
-                HideVideosForYouShelfPatch.isPatchIncluded() ||
+                HideFeedSectionsPatch.isPatchIncluded() ||
                 HideCommunityHighlightsPatch.isPatchIncluded() ||
                 HidePinnedPostsPatch.isPatchIncluded() ||
-                HideAskButtonPatch.isPatchIncluded() ||
-                HideSearchBarLogoPatch.isPatchIncluded() ||
-                CustomizeSearchBarPatch.isPatchIncluded() ||
                 HideSearchSectionsPatch.isPatchIncluded() ||
                 HideAnswersPreviewPatch.isPatchIncluded();
     }
@@ -75,8 +67,7 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
                 group -> addTabsPreferences(context, group));
         addSection(context, "morphe_feed_section_refresh_title", this::addRefreshPreferences);
         addSection(context, "morphe_feed_section_shelves_title", this::addShelvesPreferences);
-        addSection(context, "morphe_feed_section_search_title",
-                group -> addSearchPreferences(context, group));
+        addSection(context, "morphe_feed_section_search_title", this::addSearchPreferences);
     }
 
     private void addTabsPreferences(Context context, PreferenceGroup group) {
@@ -147,8 +138,10 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
             addSwitches(group, Settings.HIDE_TRENDING_SHELVES);
         }
 
-        if (HideVideosForYouShelfPatch.isPatchIncluded()) {
-            addSwitches(group, Settings.HIDE_VIDEOS_FOR_YOU_SHELF);
+        if (HideFeedSectionsPatch.isPatchIncluded()) {
+            addSwitches(group,
+                    Settings.HIDE_VIDEOS_FOR_YOU_SHELF,
+                    Settings.HIDE_END_OF_FEED_PROMPT);
         }
 
         if (HideCommunityHighlightsPatch.isPatchIncluded()) {
@@ -160,34 +153,7 @@ public class FeedPreferenceCategory extends ConditionalPreferenceCategory {
         }
     }
 
-    private void addSearchPreferences(Context context, PreferenceGroup group) {
-        if (HideAskButtonPatch.isPatchIncluded() ||
-                HideSearchBarLogoPatch.isPatchIncluded() ||
-                CustomizeSearchBarPatch.isPatchIncluded()) {
-            group.addPreference(new LivePreviewPreference(
-                    context, "morphe_search_bar_preview",
-                    ctx -> new TopBarPreview(ctx, Scene.SEARCH)));
-        }
-
-        if (HideAskButtonPatch.isPatchIncluded()) {
-            addSwitches(group, Settings.HIDE_ASK_BUTTON);
-        }
-
-        if (HideSearchBarLogoPatch.isPatchIncluded()) {
-            addSwitches(group, Settings.HIDE_SEARCH_BAR_LOGO);
-        }
-
-        if (CustomizeSearchBarPatch.isPatchIncluded()) {
-            addList(group, Settings.SEARCH_BAR_HEIGHT);
-            if (ThemePatch.isAccentSupported()) {
-                addList(group, Settings.SEARCH_BAR_OUTLINE);
-            } else {
-                // Without an accent, the theme outline is gray.
-                addListWithout(group, Settings.SEARCH_BAR_OUTLINE,
-                        SearchBarOutline.THEME, SearchBarOutline.GRAY);
-            }
-        }
-
+    private void addSearchPreferences(PreferenceGroup group) {
         if (HideSearchSectionsPatch.isPatchIncluded()) {
             addSwitches(group,
                     Settings.HIDE_PEOPLE_ALSO_SEARCH_FOR_SECTION,
